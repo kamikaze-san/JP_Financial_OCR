@@ -79,3 +79,15 @@ def test_a_footnote_reference_next_to_a_number_is_not_part_of_the_value():
         assert cell.kind == NUMBER and cell.value == value, raw
     assert parse_cell("※1110,588").kind == BAD            # no space: the footnote digit cannot be told from the number
     assert parse_cell("※1").kind == BAD
+
+
+def test_a_row_without_a_role_is_repaired_and_reported():
+    import json
+    from solution2.verify import parse_stage1
+    text = json.dumps({"metadata": {"title": "", "is_amended": False, "unit_raw": "単位：千円",
+                                    "periods": [{"col_index": 1, "raw_label": "当期", "raw_date": "2026年3月31日"}]},
+                       "rows": [{"row_index": 1, "indent_level": 0, "account_raw": "資産の部"},
+                                {"row_index": 2, "indent_level": 1, "account_raw": "現金", "values": ["100"]}]})
+    tree, notes = parse_stage1(text)
+    assert [r.role for r in tree.rows] == ["group_header", "item"]
+    assert any("no `role`" in n for n in notes)

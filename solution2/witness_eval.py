@@ -55,6 +55,8 @@ SOURCES = {
     "8B markdown": {"A": "dev_fmt_markdown_qwen8b_A_replay", "B": "dev_fmt_markdown_qwen8b_B_replay"},
     "4B bands": {"A": "dev_fmt_bands_qwen4b_A_final", "B": "dev_fmt_bands_qwen4b_B_final", "T": "test_sealed_4b_bands", "C": "dev_c_4b_bands", "D": "dev_d_4b_bands", "E": "test_e_4b_bands"},
     "2B bands": {"A": "dev_fmt_bands_qwen2b_A", "B": "dev_fmt_bands_qwen2b_B"},
+    "Q3.5 2B md": {"E": "test_e_q352b_mdplain"},
+    "Q3.5 4B json": {"E": "test_e_q354b_json"},
     "4B bands+md": {"A": "dev_fmt_bandsmd_qwen4b_A", "B": "dev_fmt_bandsmd_qwen4b_B"},
     "2B bands+md": {"A": "dev_fmt_bandsmd_qwen2b_A", "B": "dev_fmt_bandsmd_qwen2b_B"},
 }

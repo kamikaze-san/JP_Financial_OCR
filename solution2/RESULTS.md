@@ -29,6 +29,8 @@ The sections are a chronological log (what was tried, what it showed, what was c
 | Bands | 2B | 84.3% | 15 | 24.7 s | 1i |
 | Qwen Markdown, whole page | 8B (20% on CPU) | 99.6% | 0 | 56.1 s | 1j |
 
+Other vision models on the same dev pages (1q): Qwen3.5 2B reading a Markdown table, thinking off: 99.0% at 11.2 s; Qwen3.5 4B, whole-page JSON, thinking off: 99.0% at 38.6 s; Nemotron-3.5-bolt e4b in bands with thinking on: 99.0% at 58 s. **On the unseen fresh set E they fell to 96.9% and 97.1%, below Qwen3-VL 4B in bands (98.6%).** Thinking-on runs of Qwen3.5 often fail; Gemma 4 does not read the page through Ollama; Ministral-3 3B and Qwen3.5 0.8B are weak. Dev pages only, not run on the sealed test.
+
 **Full pipeline (first read -> verify -> join split pages -> retry loop) on filings no model had seen:**
 
 | Configuration | Set | First-read rows exact | Trusted / left for review | Trusted pages with a wrong cell | Total per page |
@@ -42,7 +44,7 @@ The sections are a chronological log (what was tried, what it showed, what was c
 **The PDF text layer as a witness for the model's rows (1p):** on native digital PDFs it flagged **315 of 315** wrong rows (label slips, values moved onto another row, wrong or invented numbers) across 7 samples, with 5 false alarms in 9,590 correct rows (0.05%); 200 of 200 on the filings it was not developed on. The gold there is built from the same text layer, and the PDFs come from two main generators and none is scanned, so this measures the matching, not other producers or scans.
 
 * **Safety held everywhere:** the verifier vouched for no wrong number in any configuration on the sealed test or the fresh set. The one trusted misattribution seen anywhere (2B, values shifted one row inside a block, JSON) is in 1e; the old validator (v1) vouched for 9, 3 and 2 wrong pages after the sealed-test JSON, bands and Markdown reads.
-* **Best accuracy per second: 4B in bands** (about 99%, 40 s), or **2B in Markdown** (about 96-97%, 10 s) when throughput matters more than coverage; 8B matches 4B bands on accuracy at 1.4x the time and is not worth it as a first reader.
+* **Best accuracy and fewest pages held for review on unseen filings: Qwen3-VL 4B in bands** (98.6-98.9%, 40-48 s per page); **Qwen3.5 2B in Markdown** is the small, fast alternative (99.0% on dev, 96.9% on set E, 14 s read) and **Qwen3-VL 2B in Markdown** the fastest (96-97%, 10 s); 8B matches 4B bands on accuracy at 1.4x the time and is not worth it as a first reader.
 * **Not in the main pipeline yet:** bands, HTML and Markdown are only selectable in the evaluation command (`--format`); `python -m solution2.pipeline` still uses the JSON read. The text-layer witness is an evaluation tool, not a pipeline stage.
 * **Known weak spots:** two-sided T-account pages (the 4B Markdown read is largely right but the converter and retry loop are one-sided: 1o), real scans (never run; the text-layer witness has nothing to compare with there), label slips and moved values (detected on digital PDFs by the witness, but it is not wired into the pipeline yet, so the pipeline itself still trusts such pages), IFRS and other layouts are a small part of the sample, and some correct pages are held for review because the verifier is strict (false alarms on the sealed test: 2 of 38 pages for 4B bands, 9 of 38 for 2B Markdown).
 
@@ -63,6 +65,7 @@ The sections are a chronological log (what was tried, what it showed, what was c
 | 1n | Check that later code changes did not move the dev numbers |
 | 1o | T-account pages: model or converter? |
 | 1p | The PDF text layer as a witness (seven samples) |
+| 1q | Other vision models (Qwen3.5, Nemotron-3.5-bolt, Ministral-3, Gemma 4), thinking on and off |
 | 2-5 | Verifier v1 vs v2 on 28,280 synthetic corruptions; real-output scorecard; retry loop on real outputs; earlier benchmark numbers |
 | Limits, Reproduce, Appendix | Limits of these results, the commands, and the bugs the first unseen-data pass exposed |
 
@@ -504,6 +507,84 @@ I looked for other producers among the PDFs in the repository to widen this: non
 * The injected errors are single and clear; real errors are not always.
 
 **What it is good for.** On a digital PDF with a normal table it recognised every label slip (繰/練, 賞/貸, ソフトウエア/ソフトウェア, 内/內), every misattributed value and every wrong or invented number that appears in the saved answers, with a false-alarm rate of 0 to 0.2% of correct rows. The next step would be to use a `conflict` as a trigger for the retry loop (re-read that row's crop) and a `label_variant` on a native PDF as a label correction, and to measure that on a handful of PDFs from other producers and with OCR layers.
+
+### 1q. Other vision models on the same 19 dev pages (Qwen3.5, Nemotron-3.5-bolt, Ministral-3, Gemma 4)
+
+Same pages and scoring as 1h-1k (19 dev pages, 477 gold rows with numbers, first read only, repair off); dev pages only, nothing here was run on the sealed test. Models already installed in Ollama; the first read is either the solution1 whole-page JSON read ("JSON", 200 DPI) or bands (300 DPI). For models that can reason, "thinking" is switched explicitly (`--think on|off`); other models use their default.
+
+| Model | Read | Thinking | Usable pages | Rows exact (of 477) | Fully exact pages | Pages with a number error | Read per page, mean / p90 |
+| :-- | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| qwen3.5 4B | JSON | off | 19 | **472 (99.0%)** | 15 | 0 | 38.6 s / 58.2 s |
+| nemotron-3.5-bolt e4b | bands | on | 19 | **472 (99.0%)** | 15 | 0 | 58.1 s / 71.9 s |
+| qwen3.5 2B | bands | off | 19 | 469 (98.3%) | 9 | 5 | 31.9 s / 42.4 s |
+| qwen3.5 2B | JSON | off | 19 | 464 (97.3%) | 9 | 7 | 26.3 s / 38.1 s |
+| qwen3.5 4B | bands | off | 19 | 460 (96.4%) | 9 | 7 | 48.4 s / 61.0 s |
+| nemotron-3.5-bolt e4b | bands | off | 19 | 447 (93.7%) | 8 | 10 | 36.1 s / 40.1 s |
+| nemotron-3.5-bolt e4b | JSON | on | 19 | 443 (92.9%) | 8 | 6 | 26.1 s / 31.5 s |
+| ministral-3 3B | bands | default | 19 | 419 (87.8%) | 0 | 17 | 33.5 s / 43.4 s |
+| qwen3.5 4B | JSON | on | 15 | 378 (79.2%) | 11 | 0 | 84.7 s / 124.4 s |
+| qwen3.5 0.8B | bands | off | 16 | 277 (58.1%) | 0 | 15 | 23.2 s / 28.5 s |
+| qwen3.5 2B | bands | on | 12 | 254 (53.2%) | 1 | 11 | 92.1 s / 128.9 s |
+| qwen3.5 2B | JSON | on | 11 | 235 (49.3%) | 9 | 1 | 74.9 s / 88.3 s |
+| qwen3.5 4B | bands | on | 9 | 166 (34.8%) | 8 | 1 | 107.7 s / 152.7 s |
+| qwen3.5 0.8B | JSON | on | 4 | 17 (3.6%) | 0 | 4 | 34.3 s / 37.5 s |
+
+For comparison, from 1h-1k: Qwen3-VL 4B in bands 475 (99.6%, 40.5 s), 4B JSON 470 (98.5%, 38.9 s), 2B Markdown 463 (97.1%, 9.9 s), 2B JSON 401 (84.1%, 22.0 s). No configuration here had a page the verifier trusted with a wrong number.
+
+* **Qwen3.5 4B reads the whole page well with thinking off: 99.0% in a single JSON call at 38.6 s**, with no page containing a number error; bands are worse for it (96.4%), so for this model the whole-page read is the right one. That matches Qwen3-VL 4B in bands on accuracy with one call per page instead of about four.
+* **Qwen3.5 2B with thinking off is a large step up from Qwen3-VL 2B in JSON** (97.3% vs 84.1%, at 26 s) and, in bands, reaches 98.3% at 32 s. Qwen3-VL 2B in Markdown (97.1%, 10 s) is still the fastest of the small options.
+* **Nemotron-3.5-bolt e4b (7.9 GB, a Gemma-4-architecture model, part of it may run on the CPU) is accurate in bands only with thinking on** (99.0%, 58 s, no page with a number error); with thinking off it drops to 93.7%.
+* **Thinking does not help here and often breaks the answer.** With thinking on, Qwen3.5 returned empty or invalid answers on 4 to 15 pages per configuration and was 2 to 3 times slower. I believe the reasoning uses up the 8,192-token output budget, but did not verify that or try a larger budget; the thinking-off numbers are the usable ones for Qwen3.5. (Nemotron-bolt is the exception: thinking on helped.)
+* **Not usable:** Qwen3.5 0.8B (too small: 58% in bands), Ministral-3 3B (88% in bands with the most extra rows, 62; on whole pages it puts numbers into the label field), and the thinking-on runs of Qwen3.5.
+* **Not run beyond a one-page smoke test:** Gemma 4 e4b and e2b do not read the page through Ollama (e4b invented a placeholder table with numbers such as 1,234 and said the image contained only the question text; e2b produced numbered columns and nonsense; both failed in bands), and Nemotron-3-nano:4b is text-only (no vision), so it cannot take a page image.
+  **The Gemma 4 failure is not about resolution: the model does not see images at all in this setup (Ollama 0.40.11).** A white image with "CAT 12345" in large black type: Qwen3.5 2B answers " CAT 12345", Gemma 4 e4b answers "There is no discernible text in the image" and e2b "$\text{18}$"; for a red rectangle with a blue circle Qwen3.5 describes it exactly while e4b describes a "dark, textured background" and e2b "deep reds and browns"; given a strip of the table e4b says "no image was provided". This matches Ollama issues closed as duplicates (#18560 "gemma4:e4b receives a blank (all-black) image", #17931 "Gemma 4 is not reading attached images", #18126), whose canonical issue and fix I did not find. Google's guide describes a visual token budget of 70 to 1120 tokens for Gemma 4, but a model that cannot read big text on a white background has a delivery problem, not a budget problem. Updating Ollama or waiting for the fix is the thing to try.
+* **Thinking settings (Qwen3.5 model card, huggingface.co/Qwen/Qwen3.5-4B):** Qwen3.5 thinks by default; it is turned off with `enable_thinking: False` (Ollama's `think=False` sets that, and I confirmed it produces no reasoning text); the `/think` and `/nothink` soft switches are not supported. The card recommends sampling (temperature 1.0, top_p 0.95, top_k 20, presence_penalty 1.5 for thinking; 0.7, 0.8, 20, 1.5 for non-thinking) and up to 32,768 output tokens. These runs used temperature 0 and an 8,192-token output cap for every model, which is a likely contributor to the thinking-on failures (a thinking model decoded greedily can loop until the cap); not tested.
+* **Tolerances added for these models** (the loader and the band reader now accept them and report them, for any model): a row with no `role` gets one (item with numbers, group header without), and a band answer written as arrays (`["label", "v1", "v2"]`, or one flat array) is read as rows. Without the second one a single band written that way lost the whole page. The earlier Qwen3-VL runs are unaffected (they write objects with roles).
+**Settings experiment for Qwen3.5 (6 dev pages from 3 filings, whole-page JSON, 137 gold rows): does the model card's sampling, a bigger output cap and a bigger context fix thinking?** No.
+
+| Model | Thinking | Setting | Usable pages | Rows exact | Read per page, mean / max |
+| :-- | :-: | :-- | :-: | :-: | :-: |
+| 2B | off | greedy (earlier run) | 6 / 6 | 133 / 137 | 24.5 s / 40 s |
+| 2B | off | card sampling for non-thinking (temp 0.7, top_p 0.8, top_k 20, presence 1.5) | 6 / 6 | 132 / 137 | 24.5 s / 39 s |
+| 2B | on | greedy, 8,192 output tokens, 16k context (earlier run) | 4 / 6 | 72 / 72 | 74.6 s / 88 s |
+| 2B | on | card sampling for thinking (temp 1.0, top_p 0.95, top_k 20, presence 1.5), 16,384 output, 32k context | 3 / 6 | 26 / 69 | 165.9 s / 184 s |
+| 4B | off | greedy (earlier run) | 6 / 6 | **137 / 137** | 35.6 s / 59 s |
+| 4B | off | card sampling for non-thinking | 6 / 6 | 133 / 137 | 66.5 s / 89 s |
+| 4B | on | greedy, 8,192 output, 16k context (earlier run) | 5 / 6 | 112 / 113 | 73.7 s / 125 s |
+| 4B | on | card sampling for thinking, 16,384 output, 32k context | 3 / 6 | 72 / 72 | 203.6 s / 261 s |
+
+* **Thinking off with greedy decoding is the best setting for both sizes**: the card's sampling is no better (equal or slightly worse, and for 4B twice as slow because the answers get longer), and thinking on is 3 to 8 times slower with no gain.
+* **Why thinking on fails, checked on one failing page** (4B, P-LOOPLACE p7, 16,384-token cap): the model spent about 10,000 tokens on 48,000 characters of reasoning, re-checking itself ("One final check on column indices...", "I'm ready to write the JSON"), and then hit the cap in the middle of the JSON (`done_reason: length`), so the answer was cut off and unusable. It overthinks. Raising the cap again would eventually let it finish but at over 5 minutes a page (334 s here).
+* Qwen3.5's thinking switch is the model card's `enable_thinking: False`, which Ollama exposes as `think=False`; I confirmed it produces no reasoning text.
+**Markdown and HTML first reads for Qwen3.5 and Gemma 4 e2b QAT** (the same 19 dev pages, 477 gold rows, thinking off, greedy, plain instructions: "Convert this page to Markdown. Render the table as a Markdown table, one row per line..." and "Convert the table on this page to HTML. Use one <tr> per row...", 200 DPI; the Qwen3-VL "QwenVL Markdown" word does not work for Qwen3.5: 0 of 16 rows on the probe page):
+
+| Model | Read | Usable pages | Rows exact (of 477) | Fully exact pages | Pages with a number error | Read per page, mean / p90 |
+| :-- | :-- | :-: | :-: | :-: | :-: | :-: |
+| **qwen3.5 2B** | **Markdown** | 19 | **472 (99.0%)** | 15 | 4 | **11.2 s / 14.0 s** |
+| qwen3.5 4B | Markdown | 18 | 446 (93.5%; 98.7% of the rows on the 18 readable pages) | 15 | 0 | 17.1 s / 26.5 s |
+| qwen3.5 2B | HTML | 19 | 459 (96.2%) | 10 | 7 | 19.6 s / 29.8 s |
+| qwen3.5 4B | HTML | 19 | 456 (95.6%) | 14 | 5 | 29.7 s / 50.2 s |
+| gemma4 e2b QAT | HTML | 19 | 420 (88.1%) | 2 | 9 | 9.6 s / 13.5 s |
+| gemma4 e2b QAT | JSON, whole page | 19 | 404 (84.7%) | 0 | 11 | 17.7 s / 24.5 s |
+| gemma4 e2b QAT | Markdown | 18 | 364 (76.3%) | 0 | 10 | 6.8 s / 9.6 s |
+
+* **Qwen3.5 2B reading a Markdown table is the best accuracy per second of everything tried on these pages: 99.0% in 11.2 s**, against 99.0% in 38.6 s for Qwen3.5 4B in whole-page JSON and 99.6% in 40.5 s for Qwen3-VL 4B in bands, and above the previous small-model best (Qwen3-VL 2B in Markdown: 97.1% in 9.9 s). Its misses are 5 missing rows on 4 pages. One run, dev pages only.
+* For Qwen3.5 4B the Markdown read is as accurate on the pages it can be read from (98.7%, no page with a number error) but one page (P-LOOPLACE p7) came back as a heading plus one field per line, which the converter cannot read; HTML is worse (95.6%, 29.7 s). For the 4B model the whole-page JSON read (99.0%) remains the best single option.
+* **Gemma 4 e2b QAT works (it sees images) but is not accurate enough here** (76 to 88%), though fast (7 to 18 s). The plain Gemma 4 builds still cannot read images in this Ollama (1q above).
+* Converter changes for these runs: numbers wrapped in math markup (`$2,720,965$`, what Qwen3.5 writes) are unwrapped, and rows written as plain text lines with no table markup are read (what Gemma wrote for the Markdown request); tests cover both.
+**Unseen check on fresh set E** (10 filings, 19 pages, 486 gold rows; never read by any Qwen3.5 model; full pipeline: verify, join, retry loop; thinking off, greedy):
+
+| Configuration | First-read rows exact | Fully exact pages | Pages with a number error | Final: trusted / left for review | Trusted pages with a wrong cell | Read / total per page |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| qwen3.5 2B, Markdown | 471 (96.9%) | 15 | 4 | 11 / 8 | 0 | 13.9 s / 32.7 s |
+| qwen3.5 4B, whole-page JSON | 472 (97.1%) | 14 | 2 | 11 / 8 | 0 | 42.6 s / 58.9 s |
+| Qwen3-VL 4B, bands (1p, earlier run on E) | **479 (98.6%)** | 15 | 2 | **14 / 5** | 0 | 39.0 s / 47.6 s |
+| Qwen3-VL 2B, Markdown (1p, earlier run on E) | 466 (95.9%) | 6 | 4 | 8 / 11 | 0 | 10.6 s / 16.8 s |
+
+* **The dev advantage of Qwen3.5 shrank on unseen filings** (2B Markdown 99.0% on dev -> 96.9% here; 4B JSON 99.0% -> 97.1%), as expected when a configuration was picked on the same pages it was scored on; Qwen3-VL 4B in bands moved least (99.6% -> 98.6%) and is still the most accurate and leaves the fewest pages for review (5 against 8).
+* Against its Qwen3-VL counterpart of the same size, **Qwen3.5 2B in Markdown is better on these filings** (96.9% vs 95.9%, 15 vs 6 fully exact pages, 11 vs 8 pages trusted) but needs more retry work (32.7 s a page in total against 16.8 s).
+* **No trusted page has a wrong cell in either run**, and the PDF text-layer check flagged all 20 wrong rows of these two answer sets with no false alarm in 943 correct rows.
+* Single runs, temperature 0, 19 pages: differences of a few rows are within noise. These are dev-set numbers; a configuration would need the sealed-test protocol (1k, 1m) on fresh filings before being chosen.
 
 ---
 

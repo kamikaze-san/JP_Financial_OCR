@@ -56,3 +56,13 @@ def test_indentation_spelled_as_markup_is_not_part_of_the_label():
     labels = [r.account_raw for r in tree.rows]
     assert "借入金" in labels and "社債" in labels
     assert [r.indent_level for r in tree.rows if r.account_raw == "借入金"] == [2]
+
+
+def test_math_wrapped_numbers_and_plain_text_rows_are_read():
+    md = ("(単位：千円)\n\n| | 前期 (2025年3月31日) | 当期 (2026年3月31日) |\n| :--- | :--- | :--- |\n| **資産** | | |\n"
+          "| 現金 | $1,000$ | $1,100$ |\n| 売掛金 | $500$ | - |\n| 資産合計 | $1,500$ | $1,100$ |\n")
+    tree = parse_table_text(md)
+    assert [(r.account_raw, r.values) for r in tree.rows if r.values] == [("現金", ["1,000", "1,100"]), ("売掛金", ["500", "-"]), ("資産合計", ["1,500", "1,100"])]
+    plain = "```markdown\n(単位：千円)\n前期 (2025年3月31日) 当期 (2026年3月31日)\n資産\n現金 1,000 1,100\n売掛金 500 -\n資産合計 1,500 1,100\n```"
+    rows = [(r.account_raw, r.values) for r in parse_table_text(plain).rows if r.values]
+    assert rows == [("現金", ["1,000", "1,100"]), ("売掛金", ["500", "-"]), ("資産合計", ["1,500", "1,100"])]

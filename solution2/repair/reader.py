@@ -6,6 +6,7 @@ row labels, the numbers read the first time, the failing equation, or any defici
 fresh chat turn with one image, so there is no earlier answer to anchor on or to copy.
 """
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Protocol
@@ -43,6 +44,21 @@ def build_prompt(ncols: int) -> str:
     )
 
 
+_LOOKS_LIKE_VALUE = re.compile(r"[\s\d,.()△▲－\-−—–ー]*")        # digits, separators, signs and dashes: a cell, never a label
+
+
+def _rows_from_flat(items) -> List[ReadRow]:
+    """[label, v1, v2, label, v1, v2, ...] -> rows: a non-numeric item starts a row, numbers and dashes belong to the current one."""
+    rows: List[ReadRow] = []
+    for t in items:
+        text = "" if t is None else str(t)
+        if _LOOKS_LIKE_VALUE.fullmatch(text) and rows:
+            rows[-1].values.append(text)
+        else:
+            rows.append(ReadRow(text, []))
+    return rows
+
+
 def parse_read(text: str) -> Optional[List[ReadRow]]:
     """Tolerant parser for a reader's JSON; None if it is not usable."""
     s = text.strip()
@@ -58,6 +74,9 @@ def parse_read(text: str) -> Optional[List[ReadRow]]:
         return None
     out = []
     for r in rows:
+        if isinstance(r, (list, tuple)) and all(isinstance(t, (str, int, float)) or t is None for t in r):
+            out.extend(_rows_from_flat(r))            # a model that writes rows as arrays: [label, value, value, label, ...]
+            continue
         if not isinstance(r, dict):
             return None
         label = r.get("label", r.get("account_raw", ""))
@@ -71,16 +90,18 @@ def parse_read(text: str) -> Optional[List[ReadRow]]:
 class OllamaReader:
     """A local vision-language model reading the rendered crop."""
 
-    def __init__(self, model: str = "qwen3-vl:4b-instruct", num_ctx: int = 12288, num_predict: int = 3072):
-        self.model, self.num_ctx, self.num_predict = model, num_ctx, num_predict
+    def __init__(self, model: str = "qwen3-vl:4b-instruct", num_ctx: int = 12288, num_predict: int = 3072,
+                 think: Optional[bool] = None):
+        self.model, self.num_ctx, self.num_predict, self.think = model, num_ctx, num_predict, think
 
     def read(self, crop: Crop, ncols: int) -> Optional[List[ReadRow]]:
         import ollama
+        extra = {} if self.think is None else {"think": self.think}
         try:
             resp = ollama.chat(
                 model=self.model, format="json",
                 messages=[{"role": "user", "content": build_prompt(ncols), "images": [str(crop.image_path)]}],
-                options={"num_ctx": self.num_ctx, "num_predict": self.num_predict, "temperature": 0.0})
+                options={"num_ctx": self.num_ctx, "num_predict": self.num_predict, "temperature": 0.0}, **extra)
         except Exception:
             return None
         return parse_read(resp["message"]["content"])

@@ -26,6 +26,9 @@ from solution2.verify.parsing import NIL, NUMBER, clean_label, parse_cell
 PROMPTS = {
     "html": "Parse this document page into QwenVL HTML format.",
     "markdown": "QwenVL Markdown",
+    # plain instructions, for models that are not Qwen3-VL
+    "html_plain": "Convert the table on this page to HTML. Use one <tr> per row, with the account name in the first <td> and one <td> per numeric column. Output only the HTML.",
+    "markdown_plain": "Convert this page to Markdown. Render the table as a Markdown table, one row per line, copying every account name and number exactly as printed.",
 }
 
 _DATE = re.compile(r"[（(][^()（）]*\d+\s*年\s*\d+\s*月(?:\s*\d+\s*日)?[^()（）]*[）)]|\d{4}\s*年\s*\d+\s*月(?:\s*\d+\s*日)?")
@@ -84,7 +87,7 @@ def _markdown_rows(text: str) -> Tuple[List[List[str]], List[str]]:
             cells = [c.strip() for c in s.strip("|").split("|")]
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
                 continue
-            rows.append([re.sub(r"[ \t]+", " ", _indent_markup(c).replace("**", "")).strip(" \t") for c in cells])
+            rows.append([re.sub(r"[ \t]+", " ", _indent_markup(c).replace("**", "").replace("$", "")).strip(" \t") for c in cells])
         elif s and not s.startswith("```"):
             outside.append(s)
     return rows, outside
@@ -124,7 +127,22 @@ def _split_rows(text: str) -> Tuple[List[List[str]], List[str]]:
         return p.rows, outside + [c for r in p.rows[:6] for c in r if "単位" in c]
     if "\\begin{tabular}" in text:
         return _latex_rows(text)
-    return _markdown_rows(text)
+    rows, outside = _markdown_rows(text)
+    return (rows, outside) if rows else _plain_rows(text)
+
+
+def _plain_rows(text: str) -> Tuple[List[List[str]], List[str]]:
+    """Lines of "label n1 n2" with no table markup (some models answer a Markdown request like that): the label is the text before the
+    first number, the numbers are the rest of the line."""
+    rows: List[List[str]] = []
+    for line in text.splitlines():
+        s = line.strip().strip("`")
+        if not s or s.lower() in ("markdown", "html"):
+            continue
+        tokens = s.replace("$", "").split()
+        k = next((i for i, t in enumerate(tokens) if i > 0 and _is_numeric(t)), None)
+        rows.append([" ".join(tokens)] if k is None else [" ".join(tokens[:k])] + tokens[k:])
+    return (rows if sum(len(r) > 1 for r in rows) >= 3 else []), []
 
 
 def _is_numeric(cell: str) -> bool:
@@ -189,16 +207,17 @@ def parse_table_text(text: str) -> RawDocumentTree:
 
 
 def format_extractor(model: str, kind: str, num_ctx: int = 16384, num_predict: int = 8192, temperature: float = 0.0,
-                     keep_raw: bool = True) -> Callable[[str], Optional[str]]:
+                     keep_raw: bool = True, think: Optional[bool] = None) -> Callable[[str], Optional[str]]:
     """image path -> Stage-1 JSON text built from the model's HTML / Markdown answer (None if the call or parse fails).
     The model's own text is kept next to the image as <image>.<kind>.txt."""
     prompt = PROMPTS[kind]
+    extra = {} if think is None else {"think": think}
 
     def extract(image_path: str) -> Optional[str]:
         import ollama
         try:
             resp = ollama.chat(model=model, messages=[{"role": "user", "content": prompt, "images": [str(image_path)]}],
-                               options={"num_ctx": num_ctx, "num_predict": num_predict, "temperature": temperature})
+                               options={"num_ctx": num_ctx, "num_predict": num_predict, "temperature": temperature}, **extra)
             text = resp["message"]["content"]
         except Exception:
             return None

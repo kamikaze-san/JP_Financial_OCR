@@ -35,8 +35,17 @@ def stage1_prompt() -> str:
     return STAGE1_SYSTEM_PROMPT + EXTRA_COLUMNS_NOTE
 
 
-def ollama_extractor(model: str = "qwen3-vl:4b-instruct", num_ctx: int = 16384, num_predict: int = 8192) -> Extractor:
+# sampling presets from the Qwen3.5 model card (huggingface.co/Qwen/Qwen3.5-4B); "greedy" is what every earlier run used
+SAMPLING = {"greedy": {"temperature": 0.0},
+            "qwen35-thinking": {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "presence_penalty": 1.5},
+            "qwen35-instruct": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5}}
+
+
+def ollama_extractor(model: str = "qwen3-vl:4b-instruct", num_ctx: int = 16384, num_predict: int = 8192,
+                     think: Optional[bool] = None, sampling: str = "greedy") -> Extractor:
+    """`think` switches a thinking model's reasoning on or off (None = the model's own default; only passed when set)."""
     prompt = stage1_prompt()
+    extra = {} if think is None else {"think": think}
 
     def extract(image_path: str) -> Optional[str]:
         import ollama
@@ -44,7 +53,7 @@ def ollama_extractor(model: str = "qwen3-vl:4b-instruct", num_ctx: int = 16384, 
             resp = ollama.chat(
                 model=model, format="json",
                 messages=[{"role": "user", "content": prompt, "images": [str(image_path)]}],
-                options={"num_ctx": num_ctx, "num_predict": num_predict, "temperature": 0.0})
+                options={"num_ctx": num_ctx, "num_predict": num_predict, **SAMPLING[sampling]}, **extra)
         except Exception:
             return None
         return resp["message"]["content"]

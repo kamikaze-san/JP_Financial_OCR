@@ -207,6 +207,7 @@ class BandConfig:
     dpi: int = 200                  # DPI of the page image the extractor is handed
     meta_max_side: int = 1700       # the metadata call sees a reduced copy of the page
     num_ctx: int = 12288            # context for the band reads (a smaller one keeps a big model on the GPU)
+    think: Optional[bool] = None    # reasoning on/off for thinking models (None = the model's default)
     reader: str = "json"            # how a band is read: "json" (row prompt, JSON-constrained) or "markdown" (Qwen's Markdown mode)
 
 
@@ -218,7 +219,7 @@ def band_extractor(model: str, config: Optional[BandConfig] = None, keep_log: bo
         from solution2.formats import MarkdownBandReader
         reader = MarkdownBandReader(model, num_ctx=cfg.num_ctx)
     else:
-        reader = OllamaReader(model, num_ctx=cfg.num_ctx)
+        reader = OllamaReader(model, num_ctx=cfg.num_ctx, think=cfg.think)
 
     def extract(image_path: str) -> Optional[str]:
         import ollama
@@ -241,7 +242,8 @@ def band_extractor(model: str, config: Optional[BandConfig] = None, keep_log: bo
         try:
             resp = ollama.chat(model=model, format="json",
                                messages=[{"role": "user", "content": META_PROMPT, "images": [str(meta_path)]}],
-                               options={"num_ctx": 8192, "num_predict": 600, "temperature": 0.0})
+                               options={"num_ctx": 8192, "num_predict": 600, "temperature": 0.0},
+                               **({} if cfg.think is None else {"think": cfg.think}))
             meta = _json_obj(resp["message"]["content"])
         except Exception:
             meta = None

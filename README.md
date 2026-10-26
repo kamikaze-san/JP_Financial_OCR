@@ -31,6 +31,7 @@ full pipeline. 8 GB GPU, Ollama, Q4 models.
 Ten filings downloaded afterwards gave the same picture (4B bands 98.6%, 2B Markdown 95.9%, no trusted wrong cell). The old solution1 validator
 would have vouched for 9 wrong pages after the JSON read; the verifier here vouched for 1, and for none after bands.
 A check against the PDF's own text layer, on digital PDFs, flagged 315 of 315 wrong rows (0.05% false alarms): an evaluation tool, not yet a pipeline stage.
+Other models (Qwen3.5 2B and 4B, Nemotron-3.5-bolt, Gemma 4 QAT) were tried on the dev pages (Qwen3.5 2B reading a Markdown table: 99.0% in 11 s) and the two best on the fresh set E, where they scored 96.9% and 97.1%, below Qwen3-VL 4B in bands (98.6%); see RESULTS.md, section 1q.
 **Every number, with its caveats and the corrections made along the way, is in [solution2/RESULTS.md](solution2/RESULTS.md); start with its summary.**
 
 ## What is not solved

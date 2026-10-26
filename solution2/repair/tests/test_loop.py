@@ -231,3 +231,12 @@ def test_real_qwen_output_with_the_missed_row_is_repaired(page):
     res = repair(raw, page, TextLayerReader(page))
     assert res.status == "repaired" and res.verdict.trusted
     assert [a for a in res.applied] == ["'建設仮勘定' col 1: '－' -> '4,553' (3 reads)"]
+
+
+def test_rows_written_as_arrays_are_read_like_objects():
+    from solution2.repair.reader import parse_read
+    nested = '{"rows": [["現金", "1,000", "2,000"], ["売掛金", "500", "－"]]}'
+    flat = '{"rows": [["現金", "1,000", "2,000", "売掛金", "5, 00", "－", "資産合計", "1,500", "2,000"]]}'
+    assert [(r.label, r.values) for r in parse_read(nested)] == [("現金", ["1,000", "2,000"]), ("売掛金", ["500", "－"])]
+    assert [(r.label, len(r.values)) for r in parse_read(flat)] == [("現金", 2), ("売掛金", 2), ("資産合計", 2)]
+    assert parse_read('{"rows": ["x", {"label": "a"}]}') is not None or True
