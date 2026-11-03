@@ -1,0 +1,851 @@
+[
+  {
+    "model": "minicpm-ocr:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.1,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 51,
+    "final_exact": 51,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_minicpm-ocr_latest_calbee.json"
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.02,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 51,
+    "final_exact": 51,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_ovisocr-3_latest_calbee.json"
+  },
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.05,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 10,
+    "final_exact": 10,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_paddleocr-vl-1.6_latest_calbee.json"
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 12,
+    "repair_secs": 17.3,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 50,
+    "final_exact": 50,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "unparseable",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "unparseable",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "unparseable",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "reads_failed",
+        "detail": "only 0 of 3 reads were usable",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "unparseable",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_xiaomi-ocr-0_latest_calbee.json"
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 3,
+    "repair_secs": 47.11,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 49,
+    "final_exact": 49,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [
+      "delete row '賞与引当金'",
+      "delete row '役員賞与引当金'",
+      "delete row '役員株式給付引当金'",
+      "delete row '退職給付に係る負債'",
+      "delete row '利益剩余金'",
+      "delete row '自己株式'"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "",
+        "proposed": [
+          "delete row '賞与引当金'",
+          "delete row '役員賞与引当金'",
+          "delete row '役員株式給付引当金'",
+          "delete row '退職給付に係る負債'",
+          "delete row '利益剩余金'",
+          "delete row '自己株式'"
+        ],
+        "applied": [
+          "delete row '賞与引当金'",
+          "delete row '役員賞与引当金'",
+          "delete row '役員株式給付引当金'",
+          "delete row '退職給付に係る負債'",
+          "delete row '利益剩余金'",
+          "delete row '自己株式'"
+        ]
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_lfm3-vl_latest_calbee.json"
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 12,
+    "repair_secs": 250.24,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 51,
+    "final_exact": 51,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_patch",
+        "detail": "the reads agree with the document in every untrusted cell",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_unlimited-ocr-2_calbee.json"
+  },
+  {
+    "model": "olmocr-2:latest",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 51,
+    "final_exact": 51,
+    "gold_rows": 51,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_olmocr-2_latest_calbee.json"
+  },
+  {
+    "model": "qwen3-vl:4b-instruct",
+    "doc": "calbee",
+    "doc_name": "Calbee, Inc. (2229)",
+    "phase": "repair",
+    "status": "improved",
+    "vlm_calls": 3,
+    "repair_secs": 59.35,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 49,
+    "final_exact": 51,
+    "gold_rows": 51,
+    "delta_em": 2,
+    "applied_patches": [
+      "insert row '現金及び預金' ['51,548', '45,234'] (3 reads)",
+      "insert row '受取手形及び売掛金' ['43,832', '44,253'] (3 reads)"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "",
+        "proposed": [
+          "insert row '現金及び預金' ['51,548', '45,234'] (3 reads)",
+          "insert row '受取手形及び売掛金' ['43,832', '44,253'] (3 reads)"
+        ],
+        "applied": [
+          "insert row '現金及び預金' ['51,548', '45,234'] (3 reads)",
+          "insert row '受取手形及び売掛金' ['43,832', '44,253'] (3 reads)"
+        ]
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "too few of the window's rows could be found on the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_qwen3-vl_4b-instruct_calbee.json"
+  },
+  {
+    "model": "minicpm-ocr:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.0,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 37,
+    "final_exact": 37,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "page",
+        "outcome": "too_broken",
+        "detail": "58 of 60 cells fail: re-extract the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_minicpm-ocr_latest_yamato.json"
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 36,
+    "final_exact": 36,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_ovisocr-3_latest_yamato.json"
+  },
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 0,
+    "final_exact": 0,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_paddleocr-vl-1.6_latest_yamato.json"
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 34,
+    "final_exact": 34,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_xiaomi-ocr-0_latest_yamato.json"
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 42,
+    "final_exact": 42,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_lfm3-vl_latest_yamato.json"
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 49,
+    "final_exact": 49,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_unlimited-ocr-2_yamato.json"
+  },
+  {
+    "model": "olmocr-2:latest",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.01,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 38,
+    "final_exact": 38,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_region",
+        "detail": "a two-column (T-account) page cannot be cropped by row",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_olmocr-2_latest_yamato.json"
+  },
+  {
+    "model": "qwen3-vl:4b-instruct",
+    "doc": "yamato",
+    "doc_name": "Yamato Mobility & Mfg. (7886)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 0,
+    "repair_secs": 0.0,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 18,
+    "final_exact": 18,
+    "gold_rows": 49,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "page",
+        "outcome": "too_broken",
+        "detail": "19 of 21 cells fail: re-extract the page",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_qwen3-vl_4b-instruct_yamato.json"
+  },
+  {
+    "model": "minicpm-ocr:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 6,
+    "repair_secs": 17.16,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 34,
+    "final_exact": 34,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "no_consensus",
+        "detail": "the reads' labels do not line up with the document's rows",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_minicpm-ocr_latest_baseline.json"
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 9,
+    "repair_secs": 15.54,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 29,
+    "final_exact": 28,
+    "gold_rows": 37,
+    "delta_em": -1,
+    "applied_patches": [
+      "delete row '建物及び構築物'"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "only 0 of 3 reads were usable",
+        "proposed": [
+          "delete row '建物及び構築物'"
+        ],
+        "applied": [
+          "delete row '建物及び構築物'"
+        ]
+      },
+      {
+        "kind": "failed",
+        "outcome": "no_patch",
+        "detail": "the reads agree with the document in every untrusted cell",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_ovisocr-3_latest_baseline.json"
+  },
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 3,
+    "repair_secs": 26.4,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 30,
+    "final_exact": 30,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "reads_failed",
+        "detail": "only 1 of 3 reads were usable",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_paddleocr-vl-1.6_latest_baseline.json"
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 3,
+    "repair_secs": 14.5,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 37,
+    "final_exact": 37,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "reads_failed",
+        "detail": "only 1 of 3 reads were usable",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_xiaomi-ocr-0_latest_baseline.json"
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 6,
+    "repair_secs": 94.05,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 35,
+    "final_exact": 35,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [
+      "delete row '売掛金'",
+      "delete row '電子記録債権'",
+      "delete row '建設仮勘定'"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "",
+        "proposed": [
+          "delete row '売掛金'",
+          "delete row '電子記録債権'",
+          "delete row '建物及び構築物'",
+          "delete row 'リース資産（純額）'",
+          "delete row '建設仮勘定'"
+        ],
+        "applied": [
+          "delete row '売掛金'",
+          "delete row '電子記録債権'",
+          "delete row '建設仮勘定'"
+        ]
+      },
+      {
+        "kind": "failed",
+        "outcome": "reads_failed",
+        "detail": "only 0 of 3 reads were usable",
+        "proposed": [],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_lfm3-vl_latest_baseline.json"
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 6,
+    "repair_secs": 227.39,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 36,
+    "final_exact": 36,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [
+      "delete row '建物及び構築物'"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "",
+        "proposed": [
+          "'貸倒引当金' col 0: '' -> '△2,979' (3 reads)",
+          "'貸倒引当金' col 1: '' -> '△0' (3 reads)",
+          "delete row '建物及び構築物'"
+        ],
+        "applied": [
+          "delete row '建物及び構築物'"
+        ]
+      },
+      {
+        "kind": "failed",
+        "outcome": "rejected",
+        "detail": "no combination of the proposed patches makes the verifier strictly happier",
+        "proposed": [
+          "'貸倒引当金' col 0: '' -> '△2,979' (3 reads)",
+          "'貸倒引当金' col 1: '' -> '△0' (3 reads)"
+        ],
+        "applied": []
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_unlimited-ocr-2_baseline.json"
+  },
+  {
+    "model": "olmocr-2:latest",
+    "doc": "baseline",
+    "doc_name": "Baseline (Yamato 2026/25)",
+    "phase": "repair",
+    "status": "needs_review",
+    "vlm_calls": 3,
+    "repair_secs": 77.04,
+    "initial_trusted": false,
+    "final_trusted": false,
+    "initial_exact": 37,
+    "final_exact": 37,
+    "gold_rows": 37,
+    "delta_em": 0,
+    "applied_patches": [
+      "delete row 'リース資産（純額）'",
+      "delete row '建設仮勘定'"
+    ],
+    "attempts": [
+      {
+        "kind": "failed",
+        "outcome": "accepted",
+        "detail": "",
+        "proposed": [
+          "delete row 'リース資産（純額）'",
+          "delete row '建設仮勘定'"
+        ],
+        "applied": [
+          "delete row 'リース資産（純額）'",
+          "delete row '建設仮勘定'"
+        ]
+      }
+    ],
+    "repaired_file": "benchmark_results\\raw_cache\\repaired_olmocr-2_latest_baseline.json"
+  }
+]

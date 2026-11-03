@@ -26,3 +26,13 @@ solution2/harness/.cache/
 .idea/
 Thumbs.db
 .DS_Store
+
+# benchmark caches, band crops, and logs (re-created by benchmark scripts)
+benchmark_results/raw_cache/
+benchmark_results/bands_work/
+benchmark_results/test_*_bands/
+benchmark_results/*.log
+benchmark_results/*.time
+*.meta.png
+*.band*.png
+*.md.txt

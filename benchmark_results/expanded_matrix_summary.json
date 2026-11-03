@@ -1,0 +1,771 @@
+[
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 8.46,
+    "total_cells": 102,
+    "exact_matches": 96,
+    "em_rate": 94.12,
+    "mismatches": [
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      },
+      {
+        "account": "株主優待引当金",
+        "date": "2026-06-30",
+        "exp": "82",
+        "pred": "None"
+      },
+      {
+        "account": "資産除去債務",
+        "date": "2026-06-30",
+        "exp": "0",
+        "pred": "None"
+      },
+      {
+        "account": "為替換算調整勘定",
+        "date": "2026-03-31",
+        "exp": "13,601",
+        "pred": "None"
+      },
+      {
+        "account": "為替換算調整勘定",
+        "date": "2026-06-30",
+        "exp": "14,375",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "minicpm-ocr:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 8.93,
+    "total_cells": 102,
+    "exact_matches": 100,
+    "em_rate": 98.04,
+    "mismatches": [
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 14.45,
+    "total_cells": 102,
+    "exact_matches": 100,
+    "em_rate": 98.04,
+    "mismatches": [
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 17.53,
+    "total_cells": 102,
+    "exact_matches": 100,
+    "em_rate": 98.04,
+    "mismatches": [
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 26.0,
+    "total_cells": 102,
+    "exact_matches": 94,
+    "em_rate": 92.16,
+    "mismatches": [
+      {
+        "account": "建物及び構築物純額",
+        "date": "2026-03-31",
+        "exp": "73,598",
+        "pred": "None"
+      },
+      {
+        "account": "建物及び構築物純額",
+        "date": "2026-06-30",
+        "exp": "73,360",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る負債",
+        "date": "2026-03-31",
+        "exp": "8,687",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る負債",
+        "date": "2026-06-30",
+        "exp": "8,151",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る調整累計額",
+        "date": "2026-03-31",
+        "exp": "814",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る調整累計額",
+        "date": "2026-06-30",
+        "exp": "1,156",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 154.25,
+    "total_cells": 102,
+    "exact_matches": 96,
+    "em_rate": 94.12,
+    "mismatches": [
+      {
+        "account": "貸倒引当金",
+        "date": "2026-03-31",
+        "exp": "-174",
+        "pred": "None"
+      },
+      {
+        "account": "貸倒引当金",
+        "date": "2026-06-30",
+        "exp": "-192",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      },
+      {
+        "account": "貸倒引当金",
+        "date": "2026-03-31",
+        "exp": "-12",
+        "pred": "None"
+      },
+      {
+        "account": "貸倒引当金",
+        "date": "2026-06-30",
+        "exp": "-12",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "olmocr-2:latest",
+    "company": "Calbee, Inc. (2229)",
+    "total_time": 161.46,
+    "total_cells": 102,
+    "exact_matches": 96,
+    "em_rate": 94.12,
+    "mismatches": [
+      {
+        "account": "投資その他の資産",
+        "date": "2026-03-31",
+        "exp": "15,727",
+        "pred": "None"
+      },
+      {
+        "account": "投資その他の資産",
+        "date": "2026-06-30",
+        "exp": "15,461",
+        "pred": "None"
+      },
+      {
+        "account": "固定資産合計",
+        "date": "2026-03-31",
+        "exp": "195,924",
+        "pred": "None"
+      },
+      {
+        "account": "固定資産合計",
+        "date": "2026-06-30",
+        "exp": "197,225",
+        "pred": "None"
+      },
+      {
+        "account": "資産合計",
+        "date": "2026-03-31",
+        "exp": "327,609",
+        "pred": "195924.0"
+      },
+      {
+        "account": "資産合計",
+        "date": "2026-06-30",
+        "exp": "323,759",
+        "pred": "197225.0"
+      }
+    ]
+  },
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 10.81,
+    "total_cells": 49,
+    "exact_matches": 43,
+    "em_rate": 87.76,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "貸倒引当金",
+        "date": "2021-03-31",
+        "exp": "-2,830",
+        "pred": "-281812.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "1354.0"
+      },
+      {
+        "account": "負債合計",
+        "date": "2021-03-31",
+        "exp": "7,288,439",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "minicpm-ocr:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 18.56,
+    "total_cells": 49,
+    "exact_matches": 42,
+    "em_rate": 85.71,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "1354.0"
+      },
+      {
+        "account": "繰延ヘッジ損益",
+        "date": "2021-03-31",
+        "exp": "542",
+        "pred": "None"
+      },
+      {
+        "account": "純資産合計",
+        "date": "2021-03-31",
+        "exp": "1,330,527",
+        "pred": "8618966.0"
+      },
+      {
+        "account": "負債・純資産合計",
+        "date": "2021-03-31",
+        "exp": "8,618,966",
+        "pred": "1330527.0"
+      }
+    ]
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 11.83,
+    "total_cells": 49,
+    "exact_matches": 45,
+    "em_rate": 91.84,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "1354.0"
+      }
+    ]
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 11.85,
+    "total_cells": 49,
+    "exact_matches": 43,
+    "em_rate": 87.76,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "繰延税金負債",
+        "date": "2021-03-31",
+        "exp": "42,655",
+        "pred": "None"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "1354.0"
+      },
+      {
+        "account": "繰延ヘッジ損益",
+        "date": "2021-03-31",
+        "exp": "542",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 39.41,
+    "total_cells": 49,
+    "exact_matches": 41,
+    "em_rate": 83.67,
+    "mismatches": [
+      {
+        "account": "建物及び構築物",
+        "date": "2021-03-31",
+        "exp": "280,299",
+        "pred": "None"
+      },
+      {
+        "account": "リース資産",
+        "date": "2021-03-31",
+        "exp": "63,003",
+        "pred": "None"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "リース資産",
+        "date": "2021-03-31",
+        "exp": "11,682",
+        "pred": "None"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "負債・純資産合計",
+        "date": "2021-03-31",
+        "exp": "8,618,966",
+        "pred": "1330527.0"
+      }
+    ]
+  },
+  {
+    "model": "olmocr-2:latest",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 130.44,
+    "total_cells": 49,
+    "exact_matches": 44,
+    "em_rate": 89.8,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "流動負債",
+        "date": "2021-03-31",
+        "exp": "4,518,204",
+        "pred": "None"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "None"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "paddleocr-vl-1.6:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 18.31,
+    "total_cells": 74,
+    "exact_matches": 56,
+    "em_rate": 75.68,
+    "mismatches": [
+      {
+        "account": "貸倒引当金",
+        "date": "2025-03-31",
+        "exp": "-2,979",
+        "pred": "None"
+      },
+      {
+        "account": "貸倒引当金",
+        "date": "2026-03-31",
+        "exp": "-0",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2025-03-31",
+        "exp": "-1,923,585",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2026-03-31",
+        "exp": "-1,640,253",
+        "pred": "None"
+      },
+      {
+        "account": "機械装置及び運搬具",
+        "date": "2025-03-31",
+        "exp": "4,024,922",
+        "pred": "None"
+      },
+      {
+        "account": "機械装置及び運搬具",
+        "date": "2026-03-31",
+        "exp": "2,250,799",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2025-03-31",
+        "exp": "-3,634,165",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2026-03-31",
+        "exp": "-1,914,091",
+        "pred": "None"
+      },
+      {
+        "account": "機械装置及び運搬具純額",
+        "date": "2025-03-31",
+        "exp": "390,757",
+        "pred": "None"
+      },
+      {
+        "account": "機械装置及び運搬具純額",
+        "date": "2026-03-31",
+        "exp": "336,708",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2025-03-31",
+        "exp": "-147,599",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2026-03-31",
+        "exp": "-172,066",
+        "pred": "None"
+      },
+      {
+        "account": "建設仮勘定",
+        "date": "2025-03-31",
+        "exp": "0",
+        "pred": "4553.0"
+      },
+      {
+        "account": "建設仮勘定",
+        "date": "2026-03-31",
+        "exp": "4,553",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2025-03-31",
+        "exp": "-840,375",
+        "pred": "None"
+      },
+      {
+        "account": "減価償却累計額",
+        "date": "2026-03-31",
+        "exp": "-421,883",
+        "pred": "None"
+      },
+      {
+        "account": "長期貸付金",
+        "date": "2025-03-31",
+        "exp": "0",
+        "pred": "62000.0"
+      },
+      {
+        "account": "長期貸付金",
+        "date": "2026-03-31",
+        "exp": "62,000",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "minicpm-ocr:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 11.17,
+    "total_cells": 74,
+    "exact_matches": 74,
+    "em_rate": 100.0,
+    "mismatches": []
+  },
+  {
+    "model": "ovisocr-3:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 11.51,
+    "total_cells": 74,
+    "exact_matches": 74,
+    "em_rate": 100.0,
+    "mismatches": []
+  },
+  {
+    "model": "xiaomi-ocr-0:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 13.44,
+    "total_cells": 74,
+    "exact_matches": 74,
+    "em_rate": 100.0,
+    "mismatches": []
+  },
+  {
+    "model": "lfm3-vl:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 19.52,
+    "total_cells": 74,
+    "exact_matches": 70,
+    "em_rate": 94.59,
+    "mismatches": [
+      {
+        "account": "建物及び構築物純額",
+        "date": "2025-03-31",
+        "exp": "197,775",
+        "pred": "None"
+      },
+      {
+        "account": "建物及び構築物純額",
+        "date": "2026-03-31",
+        "exp": "239,828",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る資産",
+        "date": "2025-03-31",
+        "exp": "18,404",
+        "pred": "None"
+      },
+      {
+        "account": "退職給付に係る資産",
+        "date": "2026-03-31",
+        "exp": "16,435",
+        "pred": "None"
+      }
+    ]
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 74.29,
+    "total_cells": 74,
+    "exact_matches": 74,
+    "em_rate": 100.0,
+    "mismatches": []
+  },
+  {
+    "model": "olmocr-2:latest",
+    "company": "Baseline (Yamato 2026/25)",
+    "total_time": 300.17,
+    "total_cells": 74,
+    "exact_matches": 74,
+    "em_rate": 100.0,
+    "mismatches": []
+  },
+  {
+    "model": "unlimited-ocr-2",
+    "company": "Yamato Mobility & Mfg. (7886)",
+    "total_time": 269.9,
+    "total_cells": 49,
+    "exact_matches": 45,
+    "em_rate": 91.84,
+    "mismatches": [
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "74,753",
+        "pred": "9707.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "368,405",
+        "pred": "-56345.0"
+      },
+      {
+        "account": "リース債務",
+        "date": "2021-03-31",
+        "exp": "56,504",
+        "pred": "29069.0"
+      },
+      {
+        "account": "その他",
+        "date": "2021-03-31",
+        "exp": "9,707",
+        "pred": "1354.0"
+      }
+    ]
+  }
+]

@@ -13,6 +13,7 @@ solution2/
   formats.py         first read as Qwen HTML / Markdown (LaTeX) tables, converted to the Stage-1 tree; structure-blind row scoring
   witness.py         the PDF text layer as a witness for the model's rows (digital PDFs); witness_eval.py scores it on saved answers
   benchmark_docs.py  the original benchmark documents, clean and degraded (scan-like, skewed) renders
+  smoke_models.py, probe_formats.py   one-page checks used before benchmarking a new model
   export.py          per-cell-status exporters (json / xlsx / md)
   verify/            strict parsers, the hierarchy-driven verifier (per-cell verdicts), page joining
   repair/            the automated, location-only retry loop (layout from the text layer, readers, consensus)
@@ -32,7 +33,10 @@ python -m solution2.pipeline statement.pdf [--pages 1 2] [--model qwen3-vl:4b-in
 python -m solution2.verify stage1.json -v                  # verify a Stage-1 table; exit 1 if not trusted
 python -m solution2.repair stage1.json --pdf page.pdf      # verify, then repair what is not trusted
 python -m solution2.harness.run --verifier v2 --gate       # the acceptance gate (mutation suite)
-python -m solution2.tdnet eval --format bands ...          # the same chain with another first read: json | html | markdown | bands | bands_md
+python -m solution2.tdnet eval --format bands ...          # the same chain with another first read: json | html | markdown | html_plain | markdown_plain | bands | bands_md
+                                                           # (--think on|off for reasoning models, --sampling, --num-ctx, --num-predict; the *_plain prompts are for models other than Qwen3-VL)
+python -m solution2.smoke_models qwen3.5:2b:off ministral-3:3b:default@bands   # one-page check of a new model (does it answer in the schema, how many rows are right)
+python -m solution2.probe_formats qwen3.5:4b                # one page: does a model answer in a Markdown or HTML table?
 python -m solution2.witness_eval --splits A B T C D E      # PDF text-layer check on the saved answers (no model)
 python -m solution2.benchmark_docs --configs json bands --degrade scan skew   # the original benchmark documents, clean and degraded
 python -m solution2.tdnet plan | download | prepare       # more data: list first, download only what you approve (see tdnet/README.md)

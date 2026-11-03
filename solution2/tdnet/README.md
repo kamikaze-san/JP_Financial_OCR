@@ -7,8 +7,8 @@ source: nothing is downloaded until you have seen the list and approved it.
 python -m solution2.tdnet plan --n 10 --seed 31 --min-ifrs 3 --exclude-code <codes already used> [--from DATE --to DATE] [--test-fraction F]   # LIST ONLY
 python -m solution2.tdnet download --plan <plan.json> --approve <token>    # exactly that list
 python -m solution2.tdnet prepare [--docs ID ...] [--sample 5 --split dev --ifrs 2]   # no network; incremental: find balance-sheet pages, build silver gold
-python -m solution2.tdnet eval --split dev|test [--docs ID ...] [--data-dir DIR] [--model M] [--format json|html|markdown|bands|bands_md] [--dpi N]
-                              [--no-repair] [--no-join] [--include-split] [--include-ambiguous] [--run-name NAME] [--num-ctx N] [--replay-from DIR]
+python -m solution2.tdnet eval --split dev|test [--docs ID ...] [--data-dir DIR] [--model M] [--format json|html|markdown|html_plain|markdown_plain|bands|bands_md] [--dpi N] [--think on|off|default]
+                              [--no-repair] [--no-join] [--include-split] [--include-ambiguous] [--run-name NAME] [--num-ctx N] [--num-predict N] [--sampling PRESET] [--replay-from DIR]
 python -m solution2.tdnet snapshot                                         # copy filings, plans and gold into solution2/data_sample/tdnet (relative paths)
 ```
 

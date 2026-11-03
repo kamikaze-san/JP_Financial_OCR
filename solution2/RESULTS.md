@@ -29,7 +29,7 @@ The sections are a chronological log (what was tried, what it showed, what was c
 | Bands | 2B | 84.3% | 15 | 24.7 s | 1i |
 | Qwen Markdown, whole page | 8B (20% on CPU) | 99.6% | 0 | 56.1 s | 1j |
 
-Other vision models on the same dev pages (1q): Qwen3.5 2B reading a Markdown table, thinking off: 99.0% at 11.2 s; Qwen3.5 4B, whole-page JSON, thinking off: 99.0% at 38.6 s; Nemotron-3.5-bolt e4b in bands with thinking on: 99.0% at 58 s. **On the unseen fresh set E they fell to 96.9% and 97.1%, below Qwen3-VL 4B in bands (98.6%).** Thinking-on runs of Qwen3.5 often fail; Gemma 4 does not read the page through Ollama; Ministral-3 3B and Qwen3.5 0.8B are weak. Dev pages only, not run on the sealed test.
+Other vision models on the same dev pages (1q): Qwen3.5 2B reading a Markdown table, thinking off: 99.0% at 11.2 s; Qwen3.5 4B, whole-page JSON, thinking off: 99.0% at 38.6 s; Nemotron-3.5-bolt e4b in bands with thinking on: 99.0% at 58 s. **On the unseen fresh set E they fell to 96.9% and 97.1%, below Qwen3-VL 4B in bands (98.6%).** Thinking-on runs of Qwen3.5 often fail; Gemma 4 does not read the page through Ollama; Ministral-3 3B and Qwen3.5 0.8B are weak. Dev pages only, not run on the sealed test. A 35B-parameter MoE (Qwen3.6-35B-A3B, 3-bit, experts in RAM) reads a page in about 105 s and is about as accurate as the 4B bands on the dev pages (99.0% vs 99.3% of first-read rows, no trusted wrong cell, label slips not fixed): not a better first reader (1r).
 
 **Full pipeline (first read -> verify -> join split pages -> retry loop) on filings no model had seen:**
 
@@ -66,6 +66,7 @@ Other vision models on the same dev pages (1q): Qwen3.5 2B reading a Markdown ta
 | 1o | T-account pages: model or converter? |
 | 1p | The PDF text layer as a witness (seven samples) |
 | 1q | Other vision models (Qwen3.5, Nemotron-3.5-bolt, Ministral-3, Gemma 4), thinking on and off |
+| 1r | Qwen3.6-35B-A3B (3-bit, experts in RAM) through llama.cpp: speed experiments, 2 pages of accuracy; full notebook in `strata/EXPERIMENTS.md` |
 | 2-5 | Verifier v1 vs v2 on 28,280 synthetic corruptions; real-output scorecard; retry loop on real outputs; earlier benchmark numbers |
 | Limits, Reproduce, Appendix | Limits of these results, the commands, and the bugs the first unseen-data pass exposed |
 
@@ -586,6 +587,19 @@ For comparison, from 1h-1k: Qwen3-VL 4B in bands 475 (99.6%, 40.5 s), 4B JSON 47
 * **No trusted page has a wrong cell in either run**, and the PDF text-layer check flagged all 20 wrong rows of these two answer sets with no false alarm in 943 correct rows.
 * Single runs, temperature 0, 19 pages: differences of a few rows are within noise. These are dev-set numbers; a configuration would need the sealed-test protocol (1k, 1m) on fresh filings before being chosen.
 
+### 1r. A much larger model: Qwen3.6-35B-A3B (3-bit) on the same laptop, through llama.cpp (not Ollama)
+
+Full lab notebook with every run, setup and correction: [`../strata/EXPERIMENTS.md`](../strata/EXPERIMENTS.md); analysis and sources: [`../strata/README.md`](../strata/README.md). Nothing was run on the sealed test.
+
+* **Model:** Unsloth `UD-IQ3_XXS` (13.2 GB, 35 B parameters of which about 3 B are active per token), llama.cpp b11898, `--n-cpu-moe 28` (experts of 28 of 40 layers in system RAM, computed by the CPU during decode), vision encoder on the Vulkan backend, thinking off. Other settings and the bridge that lets the unchanged pipeline talk to llama-server are in the notebook.
+* **Accuracy (all 26 dev gold pages, full pipeline, whole-page JSON read, repair on):** **759 of 767 first-read rows exact (99.0%)**; on the 24 pages that Qwen3-VL 4B in bands was also scored on, **677 / 684 (99.0%) against 679 / 684 (99.3%)** for the 4B. Final status: 21 trusted, 1 repaired, 4 left for review; **no trusted page with a wrong cell**. The 7 first-read row errors on those 24 pages are 6 misplaced values (the label-slip signature) and 1 missing row: the larger model did not fix label slips. The 4B's 100% on dev A and B comes from a configuration tuned on those pages (98.1-99.3% on the later dev C and D); the 35B ran once with the unchanged solution1 JSON prompt. Dev pages only, one run.
+* **Run incident:** two copies of the evaluation accidentally shared the single-slot server for about 85 minutes, so that run's wall-clock latencies were discarded (the answers are deterministic and were kept); the last 2 pages were rerun alone. Details in the notebook (E12).
+* **Speed (about 3,800-token page image, 2,550 output tokens on average, from the server's own timings over 27 reads):** first read **mean 104 s, median 106 s, p90 134 s** (about 33 s prompt + image encode, then 36 tok/s); pages flagged by the verifier add a retry of about 30-90 s. Two clean reruns: 130 s and 117 s. It was 185 s until the image encoder was moved to Vulkan; with the encoder on CUDA the VRAM left over by the language model was too small and the encoder spilled into shared memory. For reference Qwen3-VL 4B reads a page in about 40 s in bands and decodes at 82 tok/s (all in VRAM) against 36-42 for the 35B (experts in RAM).
+* **Text benchmark (`llama-bench`):** decode 36-49.6 tok/s and prefill 340-690 tok/s depending on how many layers' experts stay on the GPU (`--n-cpu-moe` 18-32); an eight-fold drop below N=18 when the model stops fitting in VRAM.
+* **Tried and not helpful on this machine:** n-gram speculative decoding (12-14% of drafts accepted, slower), a 0.8B draft model (67% accepted but 2.6x slower because every draft token loads its own experts from RAM), llama.cpp's per-expert GPU cache (2.5-3x slower; the PCIe 4.0 x8 link is slower than the CPU reading RAM), a CUDA 12.4 build and the BF16/F32 vision files (no change). CPU thread count matters up to about 8 threads (13 tok/s at 4, 36 at 8) and is flat to noisy beyond.
+* **Engines:** Strata itself could not be run (it refuses our 13.2 GB file, and with its own 22.85 GB pack the engine needs 1,159 MiB of VRAM it does not have on an 8 GB card). A **per-expert hot/cold split** written for llama.cpp (patch in `strata/patches/`) is correct (identical perplexity) but 10-13% slower than the layer split: each CPU-involved layer has a large fixed cost and the split touches all 40 layers. **ik_llama.cpp with run-time repacking** is faster for text (decode 51 against 41 tok/s in the benchmark, +17% on a 3.7k-token prompt, same perplexity) but has no Vulkan image encoder, so for page images it is no faster than llama.cpp with the Vulkan encoder (E19-E20 in the notebook).
+* **Caveats:** single runs, browser tab open for all of them, one test page for the end-to-end numbers.
+
 ---
 
 ## 2. Verifier: v1 vs v2 on 28,280 synthetic corruptions (7 documents, no VLM)
@@ -658,7 +672,7 @@ A text-layer reader (digital PDFs only, no model) repaired the same pages with n
 ## Reproduce
 
 ```bash
-python -m pytest solution2 -q                                         # 171 tests, no model needed
+python -m pytest -q                                                    # 174 tests, no model needed
 python -m solution2.harness.run --verifier v2 --gate                  # section 2 (the mutation gate)
 D=solution2/data_sample/tdnet                                         # the 50 filings, plan files and prepared gold pages (relative paths)
 # first reads on the dev filings (needs Ollama and the model): 1h-1k

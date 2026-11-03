@@ -6,11 +6,10 @@ and a deterministic verification loop.
 A VLM reads the page. A verifier then checks every number against the accounting identities of the table (section totals, netting,
 assets = liabilities + net assets), gives every cell a verdict, and sends only the failing cells to an automated, location-only retry.
 
-
 ```
 PDF page
   -> render (PyMuPDF)
-  -> first read (VLM via Ollama)    bands | Qwen Markdown | Qwen HTML | solution1 JSON
+  -> first read (VLM via Ollama)    bands | Markdown | HTML | solution1 JSON   (which one depends on the model)
   -> verify (no model)               per-cell verdict: exact | rounding | unverified | failed | structure_ambiguous
   -> join split pages                a statement that continues on the next page is verified as one table
   -> retry loop (VLM on crops)       only the failing cells; fresh crop, 3 reads, majority; kept only if the verifier is happier
@@ -31,12 +30,12 @@ full pipeline. 8 GB GPU, Ollama, Q4 models.
 Ten filings downloaded afterwards gave the same picture (4B bands 98.6%, 2B Markdown 95.9%, no trusted wrong cell). The old solution1 validator
 would have vouched for 9 wrong pages after the JSON read; the verifier here vouched for 1, and for none after bands.
 A check against the PDF's own text layer, on digital PDFs, flagged 315 of 315 wrong rows (0.05% false alarms): an evaluation tool, not yet a pipeline stage.
-Other models (Qwen3.5 2B and 4B, Nemotron-3.5-bolt, Gemma 4 QAT) were tried on the dev pages (Qwen3.5 2B reading a Markdown table: 99.0% in 11 s) and the two best on the fresh set E, where they scored 96.9% and 97.1%, below Qwen3-VL 4B in bands (98.6%); see RESULTS.md, section 1q.
+Other models (Qwen3.5 2B and 4B, Nemotron-3.5-bolt, Gemma 4 QAT, Ministral-3) were tried too (RESULTS.md, section 1q): the best, Qwen3.5 2B reading a Markdown table, scored 99.0% in 11 s on the dev pages but 96.9% on the fresh set E, below Qwen3-VL 4B in bands (98.6%).
 **Every number, with its caveats and the corrections made along the way, is in [solution2/RESULTS.md](solution2/RESULTS.md); start with its summary.**
 
 ## Weaknesses
 
-* **Two-sided (T-account) pages**: the models read them, but the converter, the band cutter and the retry loop work on one list of rows. possibly fixed by post-training.
+* **Two-sided (T-account) pages**: the models read them, but the converter, the band cutter and the retry loop work on one list of rows. Possibly fixed by post-training.
 * **Real scans**: only digital PDFs and synthetic scan-like renders were tested.
 * **Label slips and moved values** (a misread kanji, receivable vs payable, a value moved to a neighbouring row), which arithmetic cannot see:
   - *Digital PDFs: detection is largely solved.* The PDF text-layer check (`solution2/witness.py`) flagged every such error we have (315 of 315 wrong rows, 0.05% false alarms), including look-alike swaps like 売/買 and 受/払 in injected tests.
@@ -58,6 +57,7 @@ Other models (Qwen3.5 2B and 4B, Nemotron-3.5-bolt, Gemma 4 QAT) were tried on t
 | `benchmark_results/` | Output of the first benchmark rounds (model comparison at the start). |
 | `legacy/` | The first-round scripts (benchmarks, probes, downloaders), kept for reference. See `legacy/README.md`. |
 | `docs/prototype1.md` | The first prototype's specification (historical). |
+| `strata/` | Qwen3.6-35B-A3B on this laptop (llama.cpp, 3-bit; Strata only read, not run). `EXPERIMENTS.md` is the lab notebook of every run, `README.md` the analysis, `shim/ollama.py` lets the pipeline talk to llama-server, `check_device.py` prints a quant-fit table. Models and builds live outside the repo in `C:\Users\NewGr\llm\`. |
 | `references/` | The J-GAAP balance-sheet taxonomy used by solution1. |
 | `balance_sheet_after_correction.pdf` | The original sample page (used by the baseline code and tests). |
 
@@ -68,7 +68,7 @@ pip install -r requirements.txt
 ollama pull qwen3-vl:4b-instruct                           # the models that were evaluated
 ollama pull qwen3-vl:2b-instruct
 
-python -m pytest -q                                       # 171 tests, no model needed (pytest.ini limits it to solution2)
+python -m pytest -q                                       # 174 tests, no model needed (pytest.ini limits it to solution2)
 python -m solution2.harness.run --verifier v2 --gate        # the acceptance gate: 28,280 injected corruptions, must be 0 violations
 
 python -m solution2.pipeline statement.pdf --pages 1 2     # one PDF end to end (JSON first read) -> solution2/output/<name>/
@@ -79,7 +79,8 @@ Evaluate a first-read configuration on the prepared TDnet pages (needs Ollama):
 ```bash
 python -m solution2.tdnet eval --data-dir solution2/data_sample/tdnet --split dev --include-split \
        --model qwen3-vl:4b-instruct --format bands --dpi 300 --run-name my_run
-# --format json | html | markdown | bands | bands_md     --no-repair   --no-join   --docs <docIDs>   --num-ctx N
+# --format json | html | markdown | html_plain | markdown_plain | bands | bands_md     --no-repair   --no-join   --docs <docIDs>
+# --think on|off|default (models that can reason)   --sampling   --num-ctx / --num-predict
 # the test split is sealed: read the protocol in solution2/RESULTS.md (section 1k) before running --split test
 ```
 

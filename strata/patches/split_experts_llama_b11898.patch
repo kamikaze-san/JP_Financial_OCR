@@ -1,0 +1,166 @@
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index a22dfba..8b2a7e6 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2377,6 +2377,73 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     ggml_tensor * up = nullptr;
+     ggml_tensor * experts = nullptr;
+ 
++    // split experts: the hot part of a layer (the regular expert tensors, ids [0, n_hot)) lives on the GPU and the cold part
++    // (ids [n_hot, n_expert)) on the CPU. Each part runs the whole gate/up/swiglu/down chain for the slots whose expert it holds.
++    // The hot chain runs on every slot with its ids clamped into range and its result masked; the cold chain is given -1 for the
++    // slots it must skip, which the CPU backend skips (writing zeros) while a GPU would not, so that only applies below the batch
++    // size at which the weights of a CPU-resident op are offloaded to the GPU
++    ggml_tensor * up_cold   = up_exps   ? llama_moe_cold_of(up_exps)   : nullptr;
++    ggml_tensor * gate_cold = gate_exps ? llama_moe_cold_of(gate_exps) : nullptr;
++    ggml_tensor * down_cold = down_exps ? llama_moe_cold_of(down_exps) : nullptr;
++
++    const bool use_split = up_cold && gate_cold && down_cold && !gate_up_exps && slots == nullptr && !weight_before_ffn &&
++        type_op == LLM_FFN_SILU && !up_exps_b && !gate_exps_b && !down_exps_b && !up_exps_s && !gate_exps_s && !down_exps_s &&
++        !post_exp_norm && (il < 0 || hparams.swiglu_clamp_exp[il] <= 1e-6f);
++
++    if (use_split) {
++        // both parts hold n_expert_used extra all-zero "dummy" experts at their end: a slot that belongs to the other part is sent
++        // to a dummy expert of its own (its slot number), which gives exactly zero and keeps the ids of a token distinct, as the
++        // batched CUDA matrix multiplication requires. On the CPU, where a token is handled one at a time, the cold part skips
++        // those slots instead (id -1), so that it only computes the experts it really holds.
++        const int64_t n_hot  = up_exps->ne[2] - n_expert_used;
++        const int64_t n_cold = up_cold->ne[2] - n_expert_used;
++        const bool cold_skips = n_tokens < 32; // below this batch size the weights of a CPU-resident op are not offloaded to the GPU
++
++        ggml_tensor * ids_f   = ggml_cast(ctx0, selected_experts, GGML_TYPE_F32); // [n_expert_used, n_tokens]
++        ggml_tensor * slot    = ggml_arange(ctx0, 0.0f, float(n_expert_used), 1.0f); // [n_expert_used]
++        ggml_tensor * is_hot  = ggml_step(ctx0, ggml_scale_bias(ctx0, ids_f, -1.0f, float(n_hot) - 0.5f)); // 1 for the slots served by the hot part
++        ggml_tensor * is_cold = ggml_scale_bias(ctx0, is_hot, -1.0f, 1.0f);
++
++        ggml_tensor * ids_hot_f = ggml_add(ctx0, ggml_mul(ctx0, ids_f, is_hot),
++                ggml_mul(ctx0, is_cold, ggml_scale_bias(ctx0, slot, 1.0f, float(n_hot))));
++        ggml_tensor * ids_cold_f = ggml_mul(ctx0, ggml_scale_bias(ctx0, ids_f, 1.0f, -float(n_hot)), is_cold);
++        ids_cold_f = cold_skips ?
++                ggml_sub(ctx0, ids_cold_f, is_hot) :
++                ggml_add(ctx0, ids_cold_f, ggml_mul(ctx0, is_hot, ggml_scale_bias(ctx0, slot, 1.0f, float(n_cold))));
++
++        // diagnostic (not for use): LLAMA_MOE_SPLIT_DIAG=1 makes the cold part skip every slot, =2 also sends every hot slot to a dummy expert
++        static const int diag = getenv("LLAMA_MOE_SPLIT_DIAG") ? atoi(getenv("LLAMA_MOE_SPLIT_DIAG")) : 0;
++        if (diag >= 1 && cold_skips) {
++            ids_cold_f = ggml_scale_bias(ctx0, ids_cold_f, 0.0f, -1.0f);
++        }
++        if (diag >= 2) {
++            ids_hot_f = ggml_scale_bias(ctx0, ids_hot_f, 0.0f, float(n_hot));
++        }
++
++        ggml_tensor * ids_hot  = ggml_cast(ctx0, ids_hot_f,  GGML_TYPE_I32);
++        ggml_tensor * ids_cold = ggml_cast(ctx0, ids_cold_f, GGML_TYPE_I32);
++        cb(ids_hot,  "ffn_moe_ids_hot",  il);
++        cb(ids_cold, "ffn_moe_ids_cold", il);
++
++        const auto chain = [&](ggml_tensor * up_w, ggml_tensor * gate_w, ggml_tensor * down_w, ggml_tensor * ids) {
++            ggml_tensor * u = build_lora_mm_id(up_w,   cur, ids, nullptr, nullptr); // [n_ff, n_expert_used, n_tokens]
++            ggml_tensor * g = build_lora_mm_id(gate_w, cur, ids, nullptr, nullptr);
++            return build_lora_mm_id(down_w, ggml_swiglu_split(ctx0, g, u), ids, nullptr, nullptr); // [n_embd, n_expert_used, n_tokens]
++        };
++
++        ggml_tensor * hot_out = chain(up_exps, gate_exps, down_exps, ids_hot);
++        cb(hot_out, "ffn_moe_down_hot", il);
++        ggml_build_forward_expand(gf, hot_out);
++
++        ggml_tensor * cold_out = chain(up_cold, gate_cold, down_cold, ids_cold);
++        cb(cold_out, "ffn_moe_down_cold", il);
++
++        experts = ggml_add(ctx0, hot_out, cold_out);
++        cb(experts, "ffn_moe_down", il);
++    }
++
++    // note: the body below is not re-indented, to keep the diff small
++    if (!use_split) {
+     if (gate_up_exps) {
+         // merged gate_up path: one mul_mat_id, then split into gate and up views
+         ggml_tensor * gate_up = build_lora_mm_id(gate_up_exps, cur, selected_experts, up_exps_s, slots); // [n_ff*2, n_expert_used, n_tokens]
+@@ -2532,6 +2599,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+             experts = ggml_mul(ctx0, experts, amax_src1.scale_s);
+         }
+     }
++    } // !use_split
+ 
+     if (down_exps_s) {
+         cb(experts, "ffn_moe_down_scaled", il);
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 1de65c7..b9397dc 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -4019,3 +4019,22 @@ uint32_t llama_model_get_tok_embd_rows(const struct llama_model * model, const l
+ 
+     return n_tokens * (uint32_t) tensor->ne[0];
+ }
++
++//
++// split experts (see llama-model.h)
++//
++
++static std::unordered_map<const ggml_tensor *, ggml_tensor *> & llama_moe_cold_map() {
++    static std::unordered_map<const ggml_tensor *, ggml_tensor *> map;
++    return map;
++}
++
++void llama_moe_cold_register(const ggml_tensor * hot, ggml_tensor * cold) {
++    llama_moe_cold_map()[hot] = cold;
++}
++
++ggml_tensor * llama_moe_cold_of(const ggml_tensor * hot) {
++    const auto & map = llama_moe_cold_map();
++    const auto it = map.find(hot);
++    return it == map.end() ? nullptr : it->second;
++}
+diff --git a/src/llama-model.h b/src/llama-model.h
+index ccc2602..9feb848 100644
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -1019,3 +1019,9 @@ const char * llm_type_name(llm_type type);
+ // For internal test use
+ // TODO: remove
+ const std::vector<std::pair<std::string, ggml_tensor *>> & llama_internal_get_tensor_map(const llama_model * model);
++
++// split experts: a layer's routed experts may be stored as two tensors per matrix, the hot experts (the regular
++// ffn_{gate,up,down}_exps tensor, expert ids [0, n_hot)) and the cold experts (the tensor with the suffix "cold", ids [n_hot, n_expert)),
++// so that they can be placed on different devices. The loader registers each hot tensor with its cold partner; build_moe_ffn looks it up
++void           llama_moe_cold_register(const ggml_tensor * hot, ggml_tensor * cold);
++ggml_tensor *  llama_moe_cold_of(const ggml_tensor * hot);
+diff --git a/src/models/qwen35moe.cpp b/src/models/qwen35moe.cpp
+index 939f10f..e73591a 100644
+--- a/src/models/qwen35moe.cpp
++++ b/src/models/qwen35moe.cpp
+@@ -93,8 +93,32 @@ void llama_model_qwen35moe::load_arch_tensors(llama_model_loader & ml) {
+ 
+         // Routed experts
+         layer.ffn_gate_inp  = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP,  "weight", il), { n_embd, n_expert }, flags);
+-        layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", il), { n_ff_exp, n_embd, n_expert }, flags);
+-        create_tensor_gate_up_exps(layer, il, n_embd, n_ff_exp, n_expert, flags);
++
++        // split experts: the file may hold the hot experts (the regular tensors, fewer than n_expert) and the cold ones
++        // (suffix "cold") of this layer separately, so that they can be placed on different devices (-ot "...cold=CPU")
++        const std::string cold_name = tn(LLM_TENSOR_FFN_DOWN_EXPS, "cold", il).str();
++        const ggml_tensor * cold_meta = ml.get_tensor_meta(cold_name.c_str());
++        if (cold_meta != nullptr) {
++            const ggml_tensor * hot_meta = ml.require_tensor_meta(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", il).str());
++            // both parts carry n_expert_used extra all-zero dummy experts (see build_moe_ffn)
++            const int64_t n_hot  = hot_meta->ne[2];
++            const int64_t n_cold = cold_meta->ne[2];
++            GGML_ASSERT(n_hot + n_cold == n_expert + 2*n_expert_used);
++
++            layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", il), { n_ff_exp, n_embd, n_hot }, flags);
++            create_tensor_gate_up_exps(layer, il, n_embd, n_ff_exp, n_hot, flags);
++            GGML_ASSERT(layer.ffn_gate_exps && layer.ffn_up_exps && !layer.ffn_gate_up_exps);
++
++            ggml_tensor * down_c = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "cold", il), { n_ff_exp, n_embd, n_cold }, flags);
++            ggml_tensor * gate_c = create_tensor(tn(LLM_TENSOR_FFN_GATE_EXPS, "cold", il), { n_embd, n_ff_exp, n_cold }, flags);
++            ggml_tensor * up_c   = create_tensor(tn(LLM_TENSOR_FFN_UP_EXPS,   "cold", il), { n_embd, n_ff_exp, n_cold }, flags);
++            llama_moe_cold_register(layer.ffn_down_exps, down_c);
++            llama_moe_cold_register(layer.ffn_gate_exps, gate_c);
++            llama_moe_cold_register(layer.ffn_up_exps,   up_c);
++        } else {
++            layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", il), { n_ff_exp, n_embd, n_expert }, flags);
++            create_tensor_gate_up_exps(layer, il, n_embd, n_ff_exp, n_expert, flags);
++        }
+ 
+         // Shared experts
+         layer.ffn_gate_inp_shexp = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP_SHEXP, "weight", il), { n_embd }, flags);
