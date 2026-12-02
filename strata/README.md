@@ -12,7 +12,7 @@ Question: can this machine run Qwen3.6-35B-A3B (the model Strata added support f
 | Does the model run here at all? | **Yes, with plain llama.cpp and the 13.2 GB `UD-IQ3_XXS` quant** (`--n-cpu-moe 28`, vision encoder on Vulkan). |
 | Decode | **36-42 tok/s** (text benchmark up to 49.6 at `--n-cpu-moe 18`; the 4B dense model: 82). |
 | A page read (image, JSON answer) | **about 105 s** (mean 104, median 106, p90 134: about 33 s to first token incl. 3 s image encode, then about 2,550 tokens at 36 tok/s). Qwen3-VL 4B bands: about 40 s. |
-| Accuracy | **26 dev pages: 99.0% of first-read rows exact (24 comparable pages: 677/684 vs 679/684 for the 4B bands), no trusted page with a wrong cell, label slips not fixed.** About as accurate as the 4B, 2.5x slower. |
+| Accuracy | **26 dev pages (unpruned): 99.0% of first-read rows exact (24 comparable pages: 677/684 vs 679/684 for 4B bands). 14 unseen Set E gold pages (`pruned192`, 25% pruned): 362/369 (98.10%, 10/14 exact pages) vs 361/369 (97.83%) for 4B bands, 0 wrong cells trusted.** About as accurate as the 4B, ~1.7-2.5x slower. |
 | What did not help | speculative decoding (n-gram, draft model), llama.cpp's expert cache, a CUDA 12.4 build, other mmproj precisions. See EXPERIMENTS.md. |
 | Disk | 13.2 GB model + 0.9 GB vision file (+ about 2 GB of llama.cpp builds) on C:. |
 

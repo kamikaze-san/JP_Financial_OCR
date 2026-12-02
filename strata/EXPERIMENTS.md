@@ -150,7 +150,7 @@ Calibration text (`runs/build_calib.py`): for 19 dev pages, the Stage-1 prompt +
 ### E17. Pruned copy: keep the 192 most-used of 256 experts in every layer
 `runs/prune_gguf.py` writes `model/Qwen3.6-35B-A3B-UD-IQ3_XXS-pruned192.gguf` (10.41 GB against 13.21 GB; 21 s; nothing requantised: the kept experts' byte blocks and the matching router rows are copied, `expert_count` is patched to 192, `expert_used_count` stays 8; the kept indices are in `...pruned192.gguf.kept.json`). The experts kept are the 192 most used in the E16 counts (dev pages). The original file is untouched.
 
-* **Held-out perplexity** (`llama-perplexity`, `-c 2048`, PDF text of the 19 pages of fresh set E, 13.4k characters, about 5 chunks): original **2.5332 +- 0.0527**, pruned **2.5185 +- 0.0517**. No measurable loss on this small sample (a perplexity of 2.5 is low because the text is mostly financial tables). Page-reading accuracy of the pruned copy was **not** run (about 1 hour per 19 pages).
+* **Held-out perplexity** (`llama-perplexity`, `-c 2048`, PDF text of the 19 pages of fresh set E, 13.4k characters, about 5 chunks): original **2.5332 +- 0.0527**, pruned **2.5185 +- 0.0517**. No measurable loss on this small sample (a perplexity of 2.5 is low because the text is mostly financial tables). Real-task page-reading accuracy on Set E was later measured in **E21** (no degradation: 98.10% vs 97.83% for Qwen3-VL 4B bands).
 * **Speed** (`llama-bench`, `-t 8`, 3 repetitions, browser open; text only):
 
 | Model | `--n-cpu-moe` | decode tok/s | prefill pp512 |
@@ -193,6 +193,19 @@ Builds and runs this model (`qwen35moe`); same perplexity with run-time repackin
 Real servers, text only, 3.7k-token prompt, 300 generated tokens, `-t 16`: ik N=27 with `-rtr` **42.5 / 41.8 tok/s, prompt in 8.0 s**; mainline N=28 **36.4 tok/s, prompt in 12.8 s** (+17% decode, +60% prefill). ik with `-rtr` against without, same page, N=28: 36.6 against 30.7 tok/s. ik decode against N (text, `-rtr`, `-t 16`): 27: 42.5, 28: 37.4, 30: 35.4, 32: 35.9.
 
 **Images:** ik's server reads the page image (`--mmproj`), but it has no Vulkan backend, so the encoder runs on the CUDA GPU (or the CPU, about 120 s a page): at N=28 the encoder spills VRAM (prompt 346-360 s), at N=30 the prompt takes 32.5 s and decode is about 35 tok/s, which is no better than the mainline llama.cpp + Vulkan encoder hybrid (25 s to first token, 36-39 tok/s). Capping the image at fewer tokens would let a lower N fit, at an unmeasured accuracy cost. Page accuracy through ik was not run.
+
+### E21. Real-task page-reading accuracy of `pruned192` on unseen Set E (2026-12-02)
+`Qwen3.6-35B-A3B-UD-IQ3_XXS-pruned192.gguf` (10.41 GB, 192/256 experts kept per layer using E16 dev counts) was evaluated end-to-end on all **14 unseen Set E `gold` pages** (8 filings, 369 numeric rows; J-GAAP and IFRS) through `llama.cpp-hybrid` (`--device CUDA0 -mmdev Vulkan0 -ngl 99 --n-cpu-moe 24 -c 16384 -fa on -ctk q8_0 -ctv q8_0 -t 8 -ub 1024 -b 1024`, thinking off) via `strata/shim/ollama.py` (`python -m solution2.tdnet eval --split test --run-name test_e_pruned192`). Run in two batches (6 + 8 pages; VRAM 6,480 MiB used / 1,477 MiB free).
+
+| Model (Set E, 14 `gold` pages, 369 rows) | First-read exact rows | Exact pages | Errors | Trusted wrong cells |
+| :-- | --: | --: | :-- | --: |
+| **`pruned192` (35B-A3B, whole-page JSON)** | **362 / 369 (98.10%)** | **10 / 14** | `1 number_wrong, 6 label_typo` | **0** |
+| `Qwen3-VL-4B` (bands) | 361 / 369 (97.83%) | 10 / 14 | `2 number_wrong, 6 label_typo, 2 duplicate` | 0 |
+| `Qwen3.5-4B` (whole-page JSON) | 355 / 369 (96.21%) | 9 / 14 | `1 number_wrong, 6 label_typo, 4 misattributed` | 0 |
+
+* **Pipeline verdicts (`v2` + repair):** 10 `trusted`, 4 `needs_review` (including the 1 page with `number_wrong`, `140120260929542125` p6; 0 wrong numbers vouched for; 6 repair crop calls left the output unchanged).
+* **Latency (`pruned192_set_e.jsonl` + `part2.jsonl`, 14 first reads):** prompt + image **10.67 s** mean (4,413 tokens), decode **39.61 tok/s** mean (2,450.6 tokens mean), first-read wall **72.99 s** mean / **70.70 s** median (`9.96 s` mean per repair crop call).
+* **Conclusion:** 25% expert pruning calibrated on dev pages **did not hurt** real-task extraction accuracy on unseen Set E filings (matching `Qwen3-VL-4B` bands and beating `Qwen3.5-4B` JSON), while cutting 35B page latency from ~104 s to ~73 s via `N=24` and faster prompt encoding — though it remains ~1.7-2x slower than `Qwen3-VL-4B` bands.
 
 ## Where things stand
 
