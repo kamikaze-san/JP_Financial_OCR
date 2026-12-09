@@ -101,10 +101,21 @@ def _timed_ms(fn) -> float:
     return round((time.perf_counter() - t0) * 1000, 2)
 
 
+def reader_factory(model: str, fmt: str, think: Optional[bool], repair_reader: str = "auto"):
+    """Retry-loop reader: JSON by default, Markdown for markdown first reads or models whose server has no
+    JSON mode (e.g. diffusion LLMs). `auto` follows the first-read format."""
+    use_md = repair_reader == "markdown" or (repair_reader == "auto" and fmt in ("markdown", "markdown_plain", "bands_md"))
+    if use_md:
+        from solution2.formats import MarkdownCropReader
+        return lambda page: MarkdownCropReader(model, think=think)
+    return lambda page: OllamaReader(model, think=think)
+
+
 def evaluate_group(group: List[Dict[str, Any]], out_dir: Path, model: str, do_repair: bool = True,
                    join: bool = True, dpi: int = 200, fmt: str = "json",
                    replay_from: Optional[Path] = None, num_ctx: Optional[int] = None,
-                   think: Optional[bool] = None, sampling: str = "greedy", num_predict: Optional[int] = None) -> List[Dict[str, Any]]:
+                   think: Optional[bool] = None, sampling: str = "greedy", num_predict: Optional[int] = None,
+                   repair_reader: str = "auto") -> List[Dict[str, Any]]:
     folder = out_dir / f"{group[0]['docID'] if 'docID' in group[0] else group[0]['id']}_p{group[0]['page_index'] + 1}"
     extractor = (replay_extractor(replay_from, fmt) if replay_from else
                  ollama_extractor(model, think=think, sampling=sampling,
@@ -113,7 +124,7 @@ def evaluate_group(group: List[Dict[str, Any]], out_dir: Path, model: str, do_re
                                                   **({"num_ctx": num_ctx} if num_ctx else {}))) if fmt in ("bands", "bands_md") else
                  format_extractor(model, fmt, think=think, **({"num_ctx": num_ctx} if num_ctx else {})))
     outcomes = process_pages(group[0]["pdf"], [e["page_index"] for e in group], folder, extractor,
-                             lambda page: OllamaReader(model, think=think), dpi=dpi, do_repair=do_repair, join=join)
+                             reader_factory(model, fmt, think, repair_reader), dpi=dpi, do_repair=do_repair, join=join)
     rows = []
     for entry, o in zip(group, outcomes):
         gold = RawDocumentTree.model_validate_json(Path(entry["silver"]).read_text(encoding="utf-8"))
@@ -148,21 +159,21 @@ def evaluate_group(group: List[Dict[str, Any]], out_dir: Path, model: str, do_re
 
 def run_eval(manifest: List[Dict[str, Any]], split: str, model: str, out_dir: Path, only: str = "",
              do_repair: bool = True, join: bool = True, dpi: int = 200, fmt: str = "json", replay_from: Optional[Path] = None, num_ctx: Optional[int] = None, think: Optional[bool] = None, sampling: str = "greedy",
-             num_predict: Optional[int] = None, progress=print) -> Dict[str, Any]:
+             num_predict: Optional[int] = None, repair_reader: str = "auto", progress=print) -> Dict[str, Any]:
     chosen = [e for e in manifest if (split == "all" or e["split"] == split) and only in e["id"]]
     load_s = None if replay_from else warm_up(model)
     progress(f"model {model} loaded in {load_s}s (cold start); scoring {len(chosen)} pages")
     rows: List[Dict[str, Any]] = []
     wall0 = time.perf_counter()
     for group in contiguous_groups(chosen):
-        for r in evaluate_group(group, out_dir, model, do_repair, join, dpi, fmt, replay_from, num_ctx, think, sampling, num_predict):
+        for r in evaluate_group(group, out_dir, model, do_repair, join, dpi, fmt, replay_from, num_ctx, think, sampling, num_predict, repair_reader):
             rows.append(r)
             t = r["timing"]
             progress(f"[{len(rows)}/{len(chosen)}] {r['id']:<24} {r['company'][:14]:<14} {r['standard']:<7} {r['status']:<15} "
                      f"v1={r.get('v1', '-'):<12} v2alone={r.get('v2_alone', '-'):<12} v2={r.get('v2', '-'):<12} "
                      f"repair={r.get('repair', '-'):<10} total={t.get('total_s', 0):.1f}s extract={t.get('extract_s', 0):.1f}s")
     wall = time.perf_counter() - wall0
-    return {"split": split, "model": model, "dpi": dpi, "format": fmt, "think": think, "sampling": sampling, "num_ctx": num_ctx, "num_predict": num_predict, "code": code_fingerprint(),
+    return {"split": split, "model": model, "dpi": dpi, "format": fmt, "think": think, "sampling": sampling, "num_ctx": num_ctx, "num_predict": num_predict, "repair_reader": repair_reader, "code": code_fingerprint(),
             "when": datetime.datetime.now().isoformat(timespec="seconds"), "wall_s": round(wall, 1), "model_load_s": load_s,
             **aggregate(rows)}
 

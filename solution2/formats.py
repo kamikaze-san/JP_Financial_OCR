@@ -651,9 +651,10 @@ class MarkdownBandReader:
 
 
 
-    def __init__(self, model: str = "qwen3-vl:4b-instruct", num_ctx: int = 12288, num_predict: int = 3072, prompt: Optional[str] = None):
+    def __init__(self, model: str = "qwen3-vl:4b-instruct", num_ctx: int = 12288, num_predict: int = 3072,
+                 prompt: Optional[str] = None, think: Optional[bool] = None):
 
-        self.model, self.num_ctx, self.num_predict = model, num_ctx, num_predict
+        self.model, self.num_ctx, self.num_predict, self.think = model, num_ctx, num_predict, think
 
         if prompt:
 
@@ -673,11 +674,13 @@ class MarkdownBandReader:
 
         import ollama
 
+        extra = {} if self.think is None else {"think": self.think}
+
         try:
 
             resp = ollama.chat(model=self.model, messages=[{"role": "user", "content": self.prompt, "images": [str(crop.image_path)]}],
 
-                               options={"num_ctx": self.num_ctx, "num_predict": self.num_predict, "temperature": 0.0})
+                               options={"num_ctx": self.num_ctx, "num_predict": self.num_predict, "temperature": 0.0}, **extra)
 
             text = resp["message"]["content"]
 
@@ -688,4 +691,27 @@ class MarkdownBandReader:
         Path(str(crop.image_path) + ".md.txt").write_text(text, encoding="utf-8")
 
         return rows_from_markdown(text, ncols)
+
+
+def markdown_crop_prompt(ncols: int) -> str:
+    """Leak-free crop prompt in Markdown (no JSON mode): like repair.reader.build_prompt, but as a table."""
+    return (
+        "This image is a cropped part of a Japanese financial statement table. "
+        "Transcribe every table row visible in the image, from top to bottom, as a Markdown table: "
+        f"one row per line, | label | value | ... |, with exactly {ncols} value column(s) after the label. "
+        "Copy each number exactly as printed: keep the commas, write a negative number with the printed △ sign, "
+        'write a printed dash as "－", and leave an empty cell empty. '
+        "A heading row that has no numbers has no value cells. "
+        "Do not calculate, correct or translate anything, and do not add rows that are not visible. "
+        "Return only the Markdown table."
+    )
+
+
+class MarkdownCropReader(MarkdownBandReader):
+    """A repair-loop reader that answers in Markdown instead of JSON, for models whose server cannot enforce
+    response_format json (e.g. diffusion LLMs). Same Reader interface as repair.reader.OllamaReader."""
+
+    def read(self, crop, ncols: int):
+        self.prompt = markdown_crop_prompt(ncols)
+        return super().read(crop, ncols)
 

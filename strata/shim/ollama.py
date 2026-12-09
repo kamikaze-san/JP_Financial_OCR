@@ -8,6 +8,16 @@ folder first on PYTHONPATH lets the unchanged benchmark run against llama-server
 
 Environment: LLAMA_SERVER (default http://127.0.0.1:8080), SHIM_LOG (jsonl file; one line per call with llama.cpp's own timings).
 Thinking is always off unless the caller passes think=True. Nothing here is used by the normal (Ollama) code path.
+
+Any OpenAI-compatible vision server works, not just llama-server. For example LM Studio (which serves both
+GGUF and MLX models on this Mac):
+
+    PYTHONPATH=strata/shim LLAMA_SERVER=http://127.0.0.1:1234 SHIM_LLAMA_CPP=0 \
+        python -m solution2.tdnet eval --model gemma-4-26b-a4b-it-mlx --format markdown_plain ...
+
+SHIM_LLAMA_CPP=0 drops `chat_template_kwargs` from the request body (a llama.cpp extension other servers may
+reject); `think` is then ignored. `response_format: json_object` is still sent when the caller asks for
+format="json" — servers without JSON mode (e.g. diffusion LLMs) should use the markdown first-read formats.
 """
 import base64
 import json
@@ -17,6 +27,7 @@ import urllib.request
 
 SERVER = os.environ.get("LLAMA_SERVER", "http://127.0.0.1:8080")
 LOG = os.environ.get("SHIM_LOG", "")
+LLAMA_CPP = os.environ.get("SHIM_LLAMA_CPP", "1") == "1"
 
 
 def _image_part(path):
@@ -31,8 +42,9 @@ def chat(model=None, messages=None, options=None, format=None, think=None, **_ig
     for m in messages:
         content = [_image_part(p) for p in m.get("images", [])] + [{"type": "text", "text": m["content"]}]
         msgs.append({"role": m["role"], "content": content})
-    body = {"messages": msgs, "temperature": options.get("temperature", 0.0), "max_tokens": options.get("num_predict", 8192),
-            "chat_template_kwargs": {"enable_thinking": bool(think)}}
+    body = {"model": model, "messages": msgs, "temperature": options.get("temperature", 0.0), "max_tokens": options.get("num_predict", 8192)}
+    if LLAMA_CPP:
+        body["chat_template_kwargs"] = {"enable_thinking": bool(think)}
     for k in ("top_p", "top_k", "presence_penalty"):
         if k in options:
             body[k] = options[k]
