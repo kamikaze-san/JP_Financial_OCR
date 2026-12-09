@@ -1,6 +1,6 @@
 # Local Apple Silicon run: Gemma 4 26B A4B, Inkling-2-Mini, Muse-Glimmer 30B (2026-12-09)
 
-First-read comparison on this Mac, whole-page **Markdown** (`--format markdown`), 200 dpi, no repair loop.
+First-read comparison, whole-page **Markdown** (`--format markdown`), 200 dpi, no repair loop.
 Same 4 dev pages for every model, one request at a time. Hardware: Apple M4 Pro, 273 GB/s memory bandwidth
 (Apple spec). Single runs on 4 pages — directional, not a sealed test.
 
