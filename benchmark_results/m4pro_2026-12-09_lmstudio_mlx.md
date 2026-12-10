@@ -23,6 +23,29 @@ numbers in total.
   artifact of the structure-blind scorer (row labels differed from gold), not wrong numbers. The parser
   does not correct anything; trust comes from the numbers balancing, not from the markdown parser.
 
+**Full dev split (26 gold pages), whole-page Markdown @200 dpi, no repair, greedy** — run after the 4-page
+sample, one model resident at a time (`lms unload` between models), `--num-ctx 8192`, batched via the new
+`--concurrency` (c=4 Gemma / c=2 Inkling / c=1 Muse — LM Studio fails Muse requests at c>1). Memory never
+below ~38% free; the earlier watchdog panic came from stacking 4 concurrent requests on a second server while
+a 15 GB model was still resident.
+
+| Model | Backend | Rows exact (of all 767 dev gold rows) | Pages trusted | Silent errors | Time/page | Concurrency |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse-Glimmer 30B IQ3_XXS (GGUF) | LM Studio :1234 | **758/767 (98.8%)** | **25/26** | 0 | 124 s | 1 |
+| Inkling-2-Mini 4bit (MLX) | scratch mlx_vlm :8899 (semaphore-capped) | 710/767 (92.6%; p6 re-run, p8 is a genuine model failure, see below) | 2/26 (22 flagged) | 0 | 57.5 s | 2 |
+| Gemma 4 26B A4B 4bit (MLX) | LM Studio :1234 | 664/767 (86.6%; incl. p7 re-run with `markdown_plain`) | 6/26 (19 flagged) | 0 | **10.0 s** | 4 |
+
+Failure root causes (checked against raw answers): Gemma's one failed page answered with a `box_2d`
+grounding JSON instead of a table under the terse `QwenVL Markdown` prompt — re-run with `markdown_plain`
+parsed fine (24 exact). Inkling's two failed pages: one was a transient server error (the captured answer
+parses fine, 22 rows; re-run scored 39 exact), the other is a genuine model failure — with a 16k output cap
+(`--num-ctx 32768 --num-predict 16384`) it still returns only the thinking preamble and no table. Muse had
+no failures. Failed pages are counted as 0 here, so all three are over the same 767 rows.
+
+vllm-metal on :8001 (vision sidecar enabled after adding the `video_processor` block to the checkpoint's
+processor_config.json): Gemma 75/92 (81.5%) on the 4-page sample — lower than LM Studio, likely the sidecar's
+70-image-token budget vs 280 in mlx-vlm.
+
 **Thinking setting per model (not uniform):** Inkling ran with `--think off`; Gemma and Muse with
 `--think default` (each model's own template default). The shim forwards `think` as
 `chat_template_kwargs.enable_thinking` only with `SHIM_LLAMA_CPP=1` (used for the mlx_vlm server); against

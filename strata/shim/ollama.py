@@ -59,9 +59,17 @@ def chat(model=None, messages=None, options=None, format=None, think=None, **_ig
         with open(LOG, "a", encoding="utf-8") as f:
             f.write(json.dumps({"wall_s": round(wall, 2), "finish": out["choices"][0].get("finish_reason"), "usage": out.get("usage"),
                                 "timings": out.get("timings")}) + "\n")
-    return {"message": {"role": "assistant", "content": out["choices"][0]["message"].get("content") or ""},
+    # reasoning models (e.g. Muse-Glimmer via LM Studio) may put the whole reply in reasoning_content
+    msg = out["choices"][0]["message"]
+    return {"message": {"role": "assistant", "content": msg.get("content") or msg.get("reasoning_content") or ""},
             "done_reason": out["choices"][0].get("finish_reason")}
 
 
-def generate(*_args, **_kwargs):
-    return {}
+def generate(model=None, prompt="", options=None, keep_alive=None, **_ignored):
+    """Minimal /v1/completions call: used by the pipeline only to warm/load the model (keep_alive ignored)."""
+    body = {"model": model, "prompt": prompt, "max_tokens": 1,
+            "temperature": (options or {}).get("temperature", 0.0)}
+    req = urllib.request.Request(SERVER + "/v1/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=3600) as r:
+        out = json.loads(r.read())
+    return {"response": out["choices"][0].get("text", ""), "done_reason": out["choices"][0].get("finish_reason")}

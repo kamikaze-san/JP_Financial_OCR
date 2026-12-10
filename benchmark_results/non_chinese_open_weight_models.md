@@ -26,13 +26,16 @@ Two hardware/settings generations — do not compare times across them:
 
 No configuration in §1q had a page the verifier trusted with a wrong number.
 
-## B. Apple M4 Pro, LM Studio / mlx_vlm (2026-12-09)
+## B. Apple M4 Pro 48 GB, 273 GB/s (2026-12-09) — full dev split, 26 gold pages
 
-| Model (vendor) | Backend | Rows exact | Pages trusted (of 4) | Silent errors | Time/page | TTFT |
-| :-- | :-- | --: | --: | --: | --: | --: |
-| Muse-Glimmer 30B IQ3_XXS | LM Studio (GGUF) | **89/92 (96.7%)** | **4/4** | 0 | 126 s | ~127 s (incl. load) |
-| Inkling-2-Mini 4bit (Thinking Machines, rel. 2026-11-20) | scratch mlx_vlm :8899 | 88/92 (95.7%) | 0/4 (all flagged) | 0 | 87 s | ~14.5 s (approx.) |
-| Gemma 4 26B A4B 4bit (Google) | LM Studio (MLX) | 80/92 (87.0%) | 1/4 (3 flagged) | 0 | **13.6 s** | **2.2 s** |
+Whole-page Markdown @200 dpi, no repair, greedy; one model resident at a time, `--num-ctx 8192`, batched
+via `--concurrency`. 4-page-sample TTFT in the detailed log (`m4pro_2026-12-09_lmstudio_mlx.md`).
+
+| Model (vendor) | Backend | Rows exact (of all 767 dev gold rows) | Pages trusted (of 26) | Silent errors | Time/page |
+| :-- | :-- | --: | --: | --: | --: |
+| Muse-Glimmer 30B IQ3_XXS | LM Studio (GGUF) | **758/767 (98.8%)** | **25/26** | 0 | 124 s (c=1) |
+| Inkling-2-Mini 4bit (Thinking Machines, rel. 2026-11-20) | scratch mlx_vlm :8899 | 710/767 (92.6%; 1 page genuine model failure) | 2/26 (22 flagged) | 0 | 57.5 s (c=2) |
+| Gemma 4 26B A4B 4bit (Google) | LM Studio (MLX) | 664/767 (86.6%; incl. 1 re-run page) | 6/26 (19 flagged) | 0 | **10.0 s** (c=4) |
 
 Caveats for B: LM Studio's server layer may add overhead vs the raw engine (not measured); Inkling-2 is
 brand new and LM Studio cannot load its architecture, so its path is likely unoptimized; Inkling TTFT is a

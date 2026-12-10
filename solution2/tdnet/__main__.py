@@ -100,7 +100,7 @@ def cmd_eval(args) -> int:
                    not args.no_join, args.dpi, args.format,
                    Path(args.replay_from) if args.replay_from else None, args.num_ctx or None,
                    {"on": True, "off": False}.get(args.think), args.sampling, args.num_predict or None,
-                   repair_reader=args.repair_reader)
+                   repair_reader=args.repair_reader, concurrency=args.concurrency)
     text = format_report(rep)
     print("\n" + text)
     (data / f"eval_{tag}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -158,6 +158,9 @@ def main(argv=None) -> int:
     p.add_argument("--repair-reader", choices=["auto", "json", "markdown"], default="auto",
                    help="reader for the retry loop: JSON (default) or Markdown, for models whose server has no JSON mode "
                         "(e.g. diffusion LLMs); auto = markdown when the first read is a markdown format")
+    p.add_argument("--concurrency", type=int, default=1,
+                   help="first reads of different pages in parallel (the server batches them); accuracy is unchanged "
+                        "(greedy, independent requests), per-page latency is not comparable to sequential runs")
     p.add_argument("--run-name", default="", help="suffix for the output folder / report names (e.g. the model), so runs do not overwrite each other")
     p.add_argument("--data-dir", default=str(DATA), help="folder with prepared/manifest.json (default: solution2/data/tdnet; "
                    "the tracked sample is solution2/data_sample/tdnet)")

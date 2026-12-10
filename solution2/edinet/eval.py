@@ -159,21 +159,44 @@ def evaluate_group(group: List[Dict[str, Any]], out_dir: Path, model: str, do_re
 
 def run_eval(manifest: List[Dict[str, Any]], split: str, model: str, out_dir: Path, only: str = "",
              do_repair: bool = True, join: bool = True, dpi: int = 200, fmt: str = "json", replay_from: Optional[Path] = None, num_ctx: Optional[int] = None, think: Optional[bool] = None, sampling: str = "greedy",
-             num_predict: Optional[int] = None, repair_reader: str = "auto", progress=print) -> Dict[str, Any]:
+             num_predict: Optional[int] = None, repair_reader: str = "auto", concurrency: int = 1, progress=print) -> Dict[str, Any]:
     chosen = [e for e in manifest if (split == "all" or e["split"] == split) and only in e["id"]]
     load_s = None if replay_from else warm_up(model)
-    progress(f"model {model} loaded in {load_s}s (cold start); scoring {len(chosen)} pages")
+    progress(f"model {model} loaded in {load_s}s (cold start); scoring {len(chosen)} pages, concurrency {concurrency}")
     rows: List[Dict[str, Any]] = []
     wall0 = time.perf_counter()
-    for group in contiguous_groups(chosen):
-        for r in evaluate_group(group, out_dir, model, do_repair, join, dpi, fmt, replay_from, num_ctx, think, sampling, num_predict, repair_reader):
-            rows.append(r)
-            t = r["timing"]
-            progress(f"[{len(rows)}/{len(chosen)}] {r['id']:<24} {r['company'][:14]:<14} {r['standard']:<7} {r['status']:<15} "
-                     f"v1={r.get('v1', '-'):<12} v2alone={r.get('v2_alone', '-'):<12} v2={r.get('v2', '-'):<12} "
-                     f"repair={r.get('repair', '-'):<10} total={t.get('total_s', 0):.1f}s extract={t.get('extract_s', 0):.1f}s")
+
+    def _one(group):
+        return evaluate_group(group, out_dir, model, do_repair, join, dpi, fmt, replay_from, num_ctx, think, sampling, num_predict, repair_reader)
+
+    def _note(r):
+        t = r["timing"]
+        progress(f"[{len(rows)}/{len(chosen)}] {r['id']:<24} {r['company'][:14]:<14} {r['standard']:<7} {r['status']:<15} "
+                 f"v1={r.get('v1', '-'):<12} v2alone={r.get('v2_alone', '-'):<12} v2={r.get('v2', '-'):<12} "
+                 f"repair={r.get('repair', '-'):<10} total={t.get('total_s', 0):.1f}s extract={t.get('extract_s', 0):.1f}s")
+
+    groups = contiguous_groups(chosen)
+    if concurrency <= 1:
+        for group in groups:
+            for r in _one(group):
+                rows.append(r)
+                _note(r)
+    else:
+        # first reads of different pages are independent; the server batches them. Repair inside a
+        # group stays sequential (it depends on that page's own verify result).
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        indexed: List[tuple] = []
+        with ThreadPoolExecutor(max_workers=concurrency) as ex:
+            futs = {ex.submit(_one, g): i for i, g in enumerate(groups)}
+            for fut in as_completed(futs):
+                rs = fut.result()
+                indexed.append((futs[fut], rs))
+                for r in rs:
+                    rows.append(r)
+                    _note(r)
+        rows = [r for _, rs in sorted(indexed) for r in rs]
     wall = time.perf_counter() - wall0
-    return {"split": split, "model": model, "dpi": dpi, "format": fmt, "think": think, "sampling": sampling, "num_ctx": num_ctx, "num_predict": num_predict, "repair_reader": repair_reader, "code": code_fingerprint(),
+    return {"split": split, "model": model, "dpi": dpi, "format": fmt, "think": think, "sampling": sampling, "num_ctx": num_ctx, "num_predict": num_predict, "repair_reader": repair_reader, "concurrency": concurrency, "code": code_fingerprint(),
             "when": datetime.datetime.now().isoformat(timespec="seconds"), "wall_s": round(wall, 1), "model_load_s": load_s,
             **aggregate(rows)}
 
